@@ -1,0 +1,10 @@
+   {
+     "name": "Mihrap — Vakit, Kıble, Dualar ve Tercihler",
+     "short_name": "Mihrap",
+     "start_url": "./index.html",
+     "display": "standalone",
+     "background_color": "#F6F3EC",
+     "theme_color": "#113A32",
+     "orientation": "portrait"
+   }
+   
