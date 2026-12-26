@@ -43,6 +43,8 @@ small,p{color:var(--muted)}p{margin:8px 0 0}
   <div id="iftar"></div>
   <div class="bar"><span id="bar"></span></div>
 </section>
+<section class="card row"><div><small>Bugün iftar</small><br><b id="it" style="font-size:32px">--:--</b></div><div><small>İmsak (sahur sonu)</small><br><b id="st" style="font-size:32px">--:--</b></div></section>
+<section class="card"><b>Kerahat vakitleri</b><div id="ker"></div><small>Süreler yaklaşıktır. O günün ikindi namazının farzı, güneş batmadan kılınabilir.</small></section>
 <ul id="list" aria-label="Namaz vakitleri"></ul>
 <small id="status" role="status"></small>
 <section class="card">
@@ -54,12 +56,6 @@ small,p{color:var(--muted)}p{margin:8px 0 0}
   <b>Vakitten 1 dakika önce uyarı</b>
   <p><label>Ezan sesi dosyası (isteğe bağlı) <input type="file" id="file" accept="audio/*"></label></p>
   <button id="alarm">Uyarıyı aç</button><p id="amsg" role="status"></p>
-</section>
-<section class="card">
-  <b>Diyanet tablosu ekle</b>
-  <p><a href="https://namazvakitleri.diyanet.gov.tr" target="_blank" rel="noopener">Diyanet sitesinde</a> ilçenizi açın, aylık tabloyu kopyalayıp buraya yapıştırın.</p>
-  <textarea id="paste" rows="4" aria-label="Diyanet tablosu" style="width:100%;margin:10px 0"></textarea>
-  <button id="add">Tabloyu kaydet</button> <small id="msg" role="status"></small>
 </section>
 <section class="card row"><div><b>Kıble</b><br><small id="qibla"></small></div><button id="gps">Konumumu kullan</button></section>
 <section class="card">
@@ -81,26 +77,6 @@ const cities={'İstanbul':[41.0082,28.9784],'Ankara':[39.9334,32.8597],'İzmir':
 const names=['İmsak','Güneş','Öğle','İkindi','Akşam','Yatsı'];
 let place=load('place',{n:'İstanbul',c:cities['İstanbul']}),days=[];
 
-const ay=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'];
-const iso=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-function parse(text){
-  const out={};
-  for(const line of text.split('\n')){
-    let m=line.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/),date,end;
-    if(m)date=iso(m[3],+m[2],m[1]);
-    else{
-      m=line.match(/(\d{1,2})\s+(\p{L}+)\s+(\d{4})/u);
-      if(!m)continue;
-      const k=ay.indexOf(m[2].toLocaleLowerCase('tr-TR')); if(k<0)continue;
-      date=iso(m[3],k+1,m[1]);
-    }
-    end=line.slice(m.index+m[0].length);
-    const t=end.match(/\b([01]\d|2[0-3]):[0-5]\d\b/g);
-    if(t&&t.length===6&&t.every((v,i)=>!i||v>t[i-1]))out[date]=t;
-  }
-  return out;
-}
-const tables=load('diyanet',{});
 let req=0,auto=[];
 async function month(d,c){
   const y=d.getFullYear(),m=d.getMonth()+1,k=`v2:${c}:${y}-${m}`;
@@ -112,7 +88,7 @@ async function month(d,c){
 }
 function merge(){
   const all={};
-  auto.forEach(x=>all[x.d]=x.t); Object.assign(all,tables[place.n]);
+  auto.forEach(x=>all[x.d]=x.t); 
   days=Object.entries(all).sort().map(([d,t])=>({d,t}));
   tick();
 }
@@ -123,7 +99,7 @@ async function refresh(){
     const all=await Promise.all([-1,0,1].map(i=>month(new Date(now.getFullYear(),now.getMonth()+i,1),c)));
     if(id!==req)return;
     auto=all.flat();merge();
-  }catch{if(id===req&&!tables[place.n])$('next').textContent='Vakitler alınamadı, internetinizi kontrol edin'}
+  }catch{if(id===req)$('next').textContent='Vakitler alınamadı, internetinizi kontrol edin'}
 }
 function tick(){
   if(!days.length)return;
@@ -133,7 +109,11 @@ function tick(){
   const n=flat.findIndex(v=>v.at>now),next=flat[n],prev=flat[n-1];
   if(i<0||!next||next.at-now>864e5){$('next').textContent='Güncel vakit bulunamadı';$('cd').textContent='--:--:--';$('list').innerHTML='';$('bar').style.width=0;return}
   const s=Math.ceil((next.at-now)/1000);
-  $('status').textContent=tables[place.n]?.[today]?'Bugün: eklediğiniz Diyanet tablosu.':'Bugün: AlAdhan hesabı (Diyanet yöntemi), resmî veri değildir.';
+  $('status').textContent='Kaynak: AlAdhan (Diyanet yöntemi). Resmî Diyanet verisi değildir.';
+  const min=v=>+v.slice(0,2)*60+ +v.slice(3),clock=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+  const t=days[i].t.map(min),cur=min(new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Istanbul'}));
+  $('ker').innerHTML=[['Güneş doğarken',t[1],t[1]+45],['Öğleden önce',t[2]-10,t[2]],['Güneş batarken',t[4]-45,t[4]]].map(([n,a,b])=>`<div class="row" style="margin:6px 0;${cur>=a&&cur<b?'color:var(--gold);font-weight:700':''}"><span>${n}${cur>=a&&cur<b?' (şu an)':''}</span><span>${clock(a)} – ${clock(b)}</span></div>`).join('');
+  $('it').textContent=days[i].t[4];$('st').textContent=days[i].t[0];
   const iftar=flat.find(v=>v.j===4&&v.at>now),sahur=flat.find(v=>v.j===0&&v.at>now);
   const hms=v=>{const x=Math.ceil((v.at-now)/1000);return [x/3600,x/60%60,x%60].map(y=>String(Math.floor(y)).padStart(2,'0')).join(':')};
   $('iftar').textContent=(iftar?`İftara ${hms(iftar)}`:'')+(sahur?` | Sahura (imsak) ${hms(sahur)}`:'');
@@ -179,12 +159,6 @@ $('compass').onclick=async()=>{
   addEventListener('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',turn);
   $('cmsg').textContent='Telefonu düz tutun. Ok dönmüyorsa cihaz pusulayı desteklemiyor.';
 };
-$('add').onclick=()=>{
-  const got=parse($('paste').value),n=Object.keys(got).length;
-  if(!n){$('msg').textContent='Geçerli satır bulunamadı. Her satırda tarih ve altı saat olmalı.';return}
-  tables[place.n]={...tables[place.n],...got};save('diyanet',tables);$('paste').value='';$('msg').textContent=`${n} gün eklendi.`;merge();
-};
-let bearing=0;
 function qibla(){
   const R=Math.PI/180,[a,o]=place.c,d=(39.8262-o)*R;
   const b=Math.atan2(Math.sin(d),Math.cos(a*R)*Math.tan(21.4225*R)-Math.sin(a*R)*Math.cos(d))/R;
