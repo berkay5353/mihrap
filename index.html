@@ -49,7 +49,7 @@ small,p{color:var(--muted)}p{margin:8px 0 0}
 <small id="status" role="status"></small>
 <section class="card">
   <b>Canlı pusula</b>
-  <div id="arrow" aria-hidden="true" style="font-size:72px;text-align:center">⬆</div>
+  <svg id="arrow" viewBox="0 0 160 160" aria-hidden="true" style="display:block;width:180px;margin:10px auto;transition:transform .15s"><circle id="ring" cx="80" cy="80" r="76" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M80 42L96 76H85V122H75V76H64Z" fill="var(--gold)"/><rect x="64" y="8" width="32" height="32" rx="2" fill="#111" stroke="#C5964C"/><path d="M64 17H96" stroke="#C5964C" stroke-width="4"/><rect x="83" y="25" width="7" height="15" fill="#C5964C"/></svg>
   <button id="compass">Pusulayı başlat</button><p id="cmsg" role="status"></p>
 </section>
 <section class="card">
@@ -148,11 +148,16 @@ $('alarm').onclick=async()=>{
   $('amsg').textContent=ok==='granted'?'Uyarı açık. Uygulama ekranda kalmalı.':'Sesli uyarı açık, bildirim izni yok.';
 };
 $('file').onchange=e=>{const f=e.target.files[0];if(f){sound=new Audio(URL.createObjectURL(f));$('amsg').textContent='Ezan sesi seçildi. Uyarıyı açın.';alarmOn=false}};
+let aligned=false;
 function turn(e){
   const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);
   if(h==null)return;
   const diff=(bearing-h+360)%360;
   $('arrow').style.transform=`rotate(${diff}deg)`;
+  const on=diff<5||diff>355;
+  $('ring').style.stroke=on?'#22C55E':'';$('ring').style.fill=on?'#22C55E55':'';
+  if(on&&!aligned)navigator.vibrate?.(150);
+  aligned=on;
   $('cmsg').textContent=diff<5||diff>355?'Kıbleye dönüksünüz':'Ok yukarı gelene kadar dönün';
 }
 $('compass').onclick=async()=>{
