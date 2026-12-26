@@ -68,6 +68,8 @@ small,p{color:var(--muted)}p{margin:8px 0 0}
 </section>
 <section class="card row"><b>Diyanet Radyo</b><a class="btn" href="https://www.diyanetradyo.com" target="_blank" rel="noopener">Siteyi aç</a></section>
 <section class="card"><h2>İbadette Samimiyet ve Kul Hakkı</h2><p>Cuma, birlik ve beraberliğimizin nişanesidir. Vakitlerde huşuyu, sözde doğruluğu ve komşulukta hakkı gözeten bir gün olsun.</p><small>Örnek metin, resmî hutbe değildir.</small></section>
+<section class="card"><h2>Günün hadisi</h2><p id="hadis"></p><small id="hk"></small></section>
+<section class="card"><h2>Günün duası</h2><p id="dua"></p><small id="dk"></small></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -182,6 +184,17 @@ const kz=load('kaza',{});
 function kaza(){$('kaza').innerHTML=['Sabah','Öğle','İkindi','Akşam','Yatsı','Vitir'].map(n=>`<div class="row" style="margin-top:8px"><span>${n}</span><span><button data-n="${n}" data-d="-1" aria-label="${n} azalt">−</button> <b>${kz[n]||0}</b> <button data-n="${n}" data-d="1" aria-label="${n} artır">+</button></span></div>`).join('')}
 $('kaza').onclick=e=>{const {n,d}=e.target.dataset;if(!n)return;kz[n]=Math.max(0,(kz[n]||0)+ +d);save('kaza',kz);kaza()};
 options();qibla();kaza();refresh();setInterval(tick,1000);setInterval(()=>{if(!auto.length)refresh()},60000);
+const HADIS=[['Ameller niyetlere göredir.','Buhârî, Bed’ü’l-vahy 1'],['Kolaylaştırın, zorlaştırmayın; müjdeleyin, nefret ettirmeyin.','Buhârî, İlim 11'],['Müslüman, elinden ve dilinden Müslümanların güvende olduğu kimsedir.','Buhârî, Îmân 4'],['Kendisi için istediğini kardeşi için istemeyen, gerçek anlamda iman etmiş olmaz.','Buhârî, Îmân 7'],['Güzel söz sadakadır.','Buhârî, Edeb 34'],['Temizlik imanın yarısıdır.','Müslim, Tahâret 1'],['Din samimiyettir.','Müslim, Îmân 95'],['İnsanlara merhamet etmeyene Allah da merhamet etmez.','Buhârî, Tevhîd 2'],['En hayırlınız, Kur’an’ı öğrenen ve öğretendir.','Buhârî, Fezâilü’l-Kur’ân 21'],['Güçlü kimse güreşte yenen değil, öfkelendiğinde kendine hâkim olandır.','Buhârî, Edeb 76'],['Allah’a en sevimli amel, az da olsa devamlı olanıdır.','Buhârî, Rikâk 18'],['Hayâ imandandır.','Buhârî, Îmân 16'],['Allah’a ve ahiret gününe inanan ya hayır söylesin ya sussun.','Buhârî, Edeb 31'],['Cebrâil komşu hakkını o kadar tavsiye etti ki komşuyu mirasçı kılacak sandım.','Buhârî, Edeb 28']];
+const DUA=[['Rabbimiz! Bize dünyada da ahirette de iyilik ver ve bizi ateşin azabından koru.','Bakara 201'],['Rabbim! İlmimi artır.','Tâhâ 114'],['Rabbim! Beni ve soyumdan gelenleri namazı dosdoğru kılanlardan eyle.','İbrâhîm 40'],['Rabbimiz! Bizi doğru yola ilettikten sonra kalplerimizi eğriltme.','Âl-i İmrân 8'],['Rabbim! Gönlüme ferahlık ver, işimi kolaylaştır.','Tâhâ 25-26'],['Rabbimiz! Eşlerimizi ve çocuklarımızı bize göz aydınlığı kıl.','Furkân 74'],['Rabbim! Anne babam beni küçükken nasıl yetiştirdilerse sen de onlara merhamet et.','İsrâ 24'],['Rabbimiz! Kendimize zulmettik; bizi bağışlamaz ve acımazsan kaybedenlerden oluruz.','A’râf 23'],['Rabbimiz! Unutur ya da yanılırsak bizi sorumlu tutma.','Bakara 286'],['Rabbimiz! Bize katından rahmet ver ve işimizde doğruyu nasip et.','Kehf 10'],['Rabbim! Bağışla, merhamet et; sen merhametlilerin en hayırlısısın.','Mü’minûn 118'],['Rabbim! Verdiğin nimete şükretmeyi ve razı olacağın işler yapmayı bana nasip et.','Neml 19'],['Senden başka ilah yoktur, seni tenzih ederim; ben gerçekten haksızlık edenlerden oldum.','Enbiyâ 87'],['Rabbimiz! Bizi ve bizden önce iman etmiş kardeşlerimizi bağışla.','Haşr 10']];
+let shown;
+function daily(){
+  const t=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'});
+  if(t===shown)return; shown=t;
+  const n=Date.parse(t)/864e5;
+  [$('hadis').textContent,$('hk').textContent]=HADIS[n%HADIS.length];
+  [$('dua').textContent,$('dk').textContent]=DUA[n%DUA.length];
+}
+daily();setInterval(daily,60000);
 </script>
 </body>
 </html>
