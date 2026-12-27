@@ -97,6 +97,7 @@ summary{text-align:center;font-weight:600;padding:10px;border:1px solid var(--li
 </section>
 <section class="card row"><b>Diyanet Radyo</b><a class="btn" href="https://www.diyanetradyo.com" target="_blank" rel="noopener">Siteyi aç</a></section>
 <section class="card"><h2>İbadette Samimiyet ve Kul Hakkı</h2><p>Cuma, birlik ve beraberliğimizin nişanesidir. Vakitlerde huşuyu, sözde doğruluğu ve komşulukta hakkı gözeten bir gün olsun.</p><small>Örnek metin, resmî hutbe değildir.</small></section>
+<section class="card"><b>Yaklaşan dini günler</b><div id="gunler"></div><small>Kandiller, yazılan günün akşamı idrak edilir.</small></section>
 <div class="row places" style="align-items:stretch"><a class="btn" style="flex:1;text-align:center" target="_blank" rel="noopener" href="https://www.google.com/maps/search/cami"><b aria-hidden="true">🕌</b>Yakınımdaki camiler</a><a class="btn" style="flex:1;text-align:center" target="_blank" rel="noopener" href="https://www.google.com/maps/search/Diyanet+gençlik+merkezi"><b aria-hidden="true">👥</b>Gençlik merkezleri</a><a class="btn" style="flex:1;text-align:center" target="_blank" rel="noopener" href="https://www.google.com/maps/search/aile+ve+dini+rehberlik+bürosu"><b aria-hidden="true">🏠</b>Aile ve dini rehberlik</a></div>
 <section class="card" id="daily">
   <div class="row kinds"><button data-k="0">Ayet</button><button data-k="1">Hadis</button><button data-k="2">Dua</button></div>
@@ -245,6 +246,15 @@ const copy=async()=>{try{await navigator.clipboard.writeText(full());$('done').t
 $('copy').onclick=copy;
 $('share').onclick=()=>navigator.share?navigator.share({text:full()}).catch(()=>{}):copy();
 daily();setInterval(daily,60000);
+const GUNLER=[['2027-01-04','Miraç Kandili'],['2027-01-22','Berat Kandili'],['2027-02-08','Ramazan başlangıcı'],['2027-03-05','Kadir Gecesi'],['2027-03-09','Ramazan Bayramı'],['2027-05-16','Kurban Bayramı'],['2027-08-13','Mevlid Kandili'],['2027-11-29','Üç ayların başlangıcı'],['2027-12-02','Regaip Kandili'],['2027-12-24','Miraç Kandili']];
+function gunler(){
+  const t=Date.parse(new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}));
+  $('gunler').innerHTML=GUNLER.filter(([d])=>Date.parse(d)>=t).slice(0,3).map(([d,n])=>{
+    const k=(Date.parse(d)-t)/864e5;
+    return `<div class="row" style="margin:10px 0"><span><b>${n}</b><br><small>${new Date(d).toLocaleDateString('tr-TR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric',weekday:'long'})}</small></span><b style="color:#DD9535;white-space:nowrap">${k?k+' gün':'Bugün'}</b></div>`;
+  }).join('')||'<p>Yeni yılın takvimi eklenmeli.</p>';
+}
+gunler();setInterval(gunler,60000);
 const parts=[...document.querySelector('main').children].filter(e=>e.tagName!=='HEADER');
 const tabs=[...document.querySelectorAll('nav button')];
 const tabOf=e=>e.querySelector('#compass,#qibla')?1:e.querySelector('#zk,#kaza')?2:e.querySelector('h2:not(#kind)')?3:0;
