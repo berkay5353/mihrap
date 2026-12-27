@@ -44,7 +44,6 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
 .dh-core{position:relative;z-index:1;width:152px;height:152px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#1d5c50,#113A32);color:#F7F5F0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .compass-dial{width:76px;height:76px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:28px;flex-shrink:0;transition:transform .15s linear}
 
-/* Tam ekran katmanlar (Umre & Kur'an) */
 .overlay-screen{position:fixed;inset:0;z-index:999;background:var(--bg);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));display:none}
 .overlay-screen.open{display:block}
 .overlay-wrap{max-width:460px;margin:0 auto;display:grid;gap:12px}
@@ -63,11 +62,19 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
 .q-chip{flex:0 0 auto;padding:6px 12px;font-size:12px;white-space:nowrap}
 .q-chip.active{background:var(--emerald);color:#F7F5F0;border-color:var(--emerald)}
 .q-sheet{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 16px;display:grid;gap:16px}
-.q-ayah{border-bottom:1px dashed var(--line);padding-bottom:14px}
+.q-basmala{text-align:center;padding:12px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.q-basmala .ar{font-family:'Amiri',serif;font-size:27px;line-height:1.9}
+.q-basmala .lit{font-size:13px;font-weight:600;color:var(--gold);margin-top:2px}
+.q-basmala .mean{font-size:12px;color:var(--muted);margin-top:2px}
+.q-ayah{border-bottom:1px dashed var(--line);padding-bottom:14px;cursor:pointer}
 .q-ayah:last-child{border-bottom:0;padding-bottom:0}
 .q-ar{font-family:'Amiri',serif;font-size:28px;line-height:2.15;text-align:right;direction:rtl}
 .q-badge{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
+.q-tr-lit{font-size:13px;font-weight:600;color:var(--gold);margin-top:8px;line-height:1.5}
 .q-tr{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.55}
+.q-ayah.reading{border-left:3px solid #c62828;padding-left:12px;border-radius:10px;background:rgba(198,40,40,.08)}
+.q-ayah.reading .q-ar,.q-ayah.reading .q-tr-lit,.q-ayah.reading .q-tr{color:#c62828!important}
+.q-ayah.reading .q-badge{border-color:#c62828;color:#c62828;background:rgba(198,40,40,.12)}
 .q-dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:1000}
 .q-dock-inner{max-width:460px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .q-play{width:46px;height:46px;border-radius:50%;background:var(--emerald);color:#F7F5F0;border:0;font-size:16px;display:grid;place-items:center}
@@ -201,7 +208,6 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
   </section>
 </main>
 
-<!-- Tam ekran Kur'an okuyucu -->
 <div id="quran-screen" class="overlay-screen" role="dialog" aria-modal="true" aria-label="Kur'an-ı Kerim">
   <div class="overlay-wrap">
     <div class="row">
@@ -210,7 +216,10 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
         <b id="q-title" style="display:block;font-size:15px">Fatiha</b>
         <small id="q-meta">Sure 1 / 114</small>
       </div>
-      <button id="q-meal-toggle" type="button" style="padding:7px 11px;font-size:12px">Meal</button>
+      <div class="row" style="gap:4px">
+        <button id="q-lit-toggle" type="button" style="padding:7px 9px;font-size:11px">Okunuş</button>
+        <button id="q-meal-toggle" type="button" style="padding:7px 9px;font-size:11px">Meal</button>
+      </div>
     </div>
 
     <div class="row" style="gap:6px">
@@ -256,7 +265,6 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
   </div>
 </div>
 
-<!-- Tam ekran Umre Rehberi -->
 <div id="umre-screen" class="overlay-screen" role="dialog" aria-modal="true" aria-label="Umre Rehberi">
   <div class="overlay-wrap">
     <div class="row">
@@ -464,10 +472,11 @@ const ezanAudio=$('ezan-audio');
 $('ezan-play').onclick=async()=>{try{await ezanAudio.play();$('ezan-status').textContent='Çalıyor'}catch{$('ezan-status').textContent='./ezan.mp3 bulunamadı veya izin gerek'}};
 $('ezan-stop').onclick=()=>{ezanAudio.pause();ezanAudio.currentTime=0;$('ezan-status').textContent='Durduruldu'};
 
-/* Kur'an-ı Kerim okuyucu */
 const SURAHS=['Fatiha','Bakara','Âl-i İmrân','Nisâ','Mâide','En’âm','A’râf','Enfâl','Tevbe','Yûnus','Hûd','Yûsuf','Ra’d','İbrâhîm','Hicr','Nahl','İsrâ','Kehf','Meryem','Tâ-Hâ','Enbiyâ','Hac','Mü’minûn','Nûr','Furkân','Şuarâ','Neml','Kasas','Ankebût','Rûm','Lokmân','Secde','Ahzâb','Sebe’','Fâtır','Yâ-Sîn','Sâffât','Sâd','Zümer','Mü’min','Fussilet','Şûrâ','Zuhruf','Duhân','Câsiye','Ahkâf','Muhammed','Fetih','Hucurât','Kâf','Zâriyât','Tûr','Necm','Kamer','Rahmân','Vâkıa','Hadîd','Mücâdele','Haşr','Mümtehine','Saff','Cuma','Münâfikûn','Tegâbün','Talâk','Tahrîm','Mülk','Kalem','Hâkka','Meâric','Nûh','Cin','Müzzemmil','Müddessir','Kıyâme','İnsân','Mürselât','Nebe’','Nâziât','Abese','Tekvîr','İnfitâr','Mutaffifîn','İnşikâk','Bürûc','Târık','A’lâ','Gâşiye','Fecr','Beled','Şems','Leyl','Duhâ','İnşirâh','Tîn','Alak','Kadir','Beyyine','Zilzâl','Âdiyât','Kâria','Tekâsür','Asr','Hümeze','Fîl','Kureyş','Mâûn','Kevser','Kâfirûn','Nasr','Tebbet','İhlâs','Felak','Nâs'];
-const qState={surah:1,showMeal:true,loop:false,speed:1,bookmark:null,done:{},...load('mihrap_quran_v1',{})};
+const qState={surah:1,showMeal:true,showLit:true,loop:false,speed:1,bookmark:null,done:{},...load('mihrap_quran_v1',{})};
+const BISMILLA_AR='بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 const qAudio=$('q-audio');
+let qAyahs=[],qIdx=0,qPlaying=false;
 
 function fillSurahSelect(){
   $('q-surah-select').innerHTML=SURAHS.map((n,i)=>`<option value="${i+1}" ${i+1===qState.surah?'selected':''}>${i+1}. ${n}</option>`).join('');
@@ -482,26 +491,58 @@ function updateChips(){
   $('q-speed').textContent=`${qState.speed.toFixed(1)}x`;
   $('quran-home-sub').textContent=`Son: ${SURAHS[(qState.surah||1)-1]}${qState.bookmark?` · Yer imi: ${qState.bookmark.s}:${qState.bookmark.a}`:''}`;
 }
+function stripLeadBismillah(text,surahNum){
+  if(surahNum===1||surahNum===9||!text)return text;
+  const clean=text.replace(/^بِسْمِ اللَّهِ الرَّحْمَ[ٰا]نِ الرَّحِيمِ\s*/u,'').trim();
+  return clean||text;
+}
+function highlightAyah(index){
+  document.querySelectorAll('#q-sheet .q-ayah.reading').forEach(el=>el.classList.remove('reading'));
+  const ay=qAyahs[index];if(!ay)return;
+  const el=document.getElementById(`ayah-${ay.n}`);if(!el)return;
+  el.classList.add('reading');
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function stopQuranAudio(){
+  qPlaying=false;qAudio.pause();$('q-audio-btn').textContent='▶';
+  document.querySelectorAll('#q-sheet .q-ayah.reading').forEach(el=>el.classList.remove('reading'));
+}
+function playAyahAt(index){
+  if(!qAyahs.length)return;
+  qIdx=Math.max(0,Math.min(index,qAyahs.length-1));
+  const ay=qAyahs[qIdx];
+  highlightAyah(qIdx);
+  if(!ay.audio){stopQuranAudio();return}
+  qAudio.src=ay.audio;qAudio.playbackRate=qState.speed;qPlaying=true;$('q-audio-btn').textContent='❚❚';
+  qAudio.play().catch(()=>{$('q-meta').textContent='Ses açılamadı';stopQuranAudio()});
+}
 async function loadSurah(num){
+  stopQuranAudio();
   qState.surah=Math.min(114,Math.max(1,num));
   save('mihrap_quran_v1',qState);
   fillSurahSelect();updateChips();
   $('q-title').textContent=SURAHS[qState.surah-1];
   $('q-meta').textContent=`Sure ${qState.surah} / 114`;
-  qAudio.pause();qAudio.src=`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${qState.surah}.mp3`;
-  $('q-audio-btn').textContent='▶';
 
-  const cacheKey='mihrap_q_cache_'+qState.surah;
+  const cacheKey='mihrap_q_cache_v3_'+qState.surah;
   let data=load(cacheKey,null);
   if(!data){
     $('q-sheet').innerHTML='<small>Sure yükleniyor...</small>';
     try{
-      const [arRes,trRes]=await Promise.all([
+      const [arRes,litRes,trRes,audRes]=await Promise.all([
         fetch(`https://api.alquran.cloud/v1/surah/${qState.surah}/quran-uthmani`),
-        fetch(`https://api.alquran.cloud/v1/surah/${qState.surah}/tr.diyanet`)
+        fetch(`https://api.alquran.cloud/v1/surah/${qState.surah}/en.transliteration`),
+        fetch(`https://api.alquran.cloud/v1/surah/${qState.surah}/tr.diyanet`),
+        fetch(`https://api.alquran.cloud/v1/surah/${qState.surah}/ar.alafasy`)
       ]);
-      const arJson=await arRes.json(),trJson=await trRes.json();
-      data=(arJson.data?.ayahs||[]).map((ay,i)=>({n:ay.numberInSurah,ar:ay.text,tr:trJson.data?.ayahs?.[i]?.text||''}));
+      const [arJson,litJson,trJson,audJson]=await Promise.all([arRes.json(),litRes.json(),trRes.json(),audRes.json()]);
+      data=(arJson.data?.ayahs||[]).map((ay,i)=>({
+        n:ay.numberInSurah,
+        ar:stripLeadBismillah(ay.text,qState.surah),
+        lit:litJson.data?.ayahs?.[i]?.text||'',
+        tr:trJson.data?.ayahs?.[i]?.text||'',
+        audio:audJson.data?.ayahs?.[i]?.audio||''
+      }));
       save(cacheKey,data);
     }catch{
       $('q-sheet').innerHTML='<small>Bağlantı kurulamadı. Önbellekte kayıtlı sure yoksa interneti kontrol edin.</small>';
@@ -511,33 +552,48 @@ async function loadSurah(num){
   renderAyahs(data);
 }
 function renderAyahs(ayahs){
-  $('q-sheet').innerHTML=ayahs.map(a=>`
+  qAyahs=ayahs;qIdx=0;
+  const showBasmala=qState.surah!==9;
+  const basmalaHtml=showBasmala?`
+    <div class="q-basmala">
+      <div class="ar">${BISMILLA_AR}</div>
+      ${qState.showLit?'<div class="lit">Bismillâhirrahmânirrahîm</div>':''}
+      ${qState.showMeal?'<div class="mean">Rahmân ve Rahîm olan Allah’ın adıyla</div>':''}
+    </div>`:'';
+  $('q-sheet').innerHTML=basmalaHtml+ayahs.map(a=>`
     <div class="q-ayah" id="ayah-${a.n}">
       <div class="q-ar">${a.ar}<span class="q-badge">${a.n}</span></div>
-      ${qState.showMeal?`<div class="q-tr">${a.n}. ${a.tr}</div>`:''}
+      ${qState.showLit&&a.lit?`<div class="q-tr-lit">${a.n}. ${a.lit}</div>`:''}
+      ${qState.showMeal&&a.tr?`<div class="q-tr">${a.n}. ${a.tr}</div>`:''}
     </div>
   `).join('');
 }
+qAudio.onended=()=>{
+  if(!qPlaying)return;
+  if(qIdx+1<qAyahs.length)playAyahAt(qIdx+1);
+  else if(qState.loop)playAyahAt(0);
+  else stopQuranAudio();
+};
+$('q-sheet').onclick=e=>{
+  const card=e.target.closest('.q-ayah');if(!card)return;
+  const n=+card.id.replace('ayah-',''),idx=qAyahs.findIndex(x=>x.n===n);
+  if(idx>=0)playAyahAt(idx);
+};
 $('open-quran').onclick=()=>{$('quran-screen').classList.add('open');loadSurah(qState.surah)};
-$('close-quran').onclick=()=>{qAudio.pause();$('quran-screen').classList.remove('open');updateChips()};
+$('close-quran').onclick=()=>{stopQuranAudio();$('quran-screen').classList.remove('open');updateChips()};
 $('q-surah-select').onchange=e=>loadSurah(+e.target.value);
 $('q-prev-surah').onclick=()=>loadSurah(qState.surah-1);
 $('q-next-surah').onclick=()=>loadSurah(qState.surah+1);
 $('q-chips').onclick=e=>{const b=e.target.closest('.q-chip[data-s]');if(b)loadSurah(+b.dataset.s)};
 $('q-hatim-btn').onclick=()=>{const el=$('q-hatim-box');el.style.display=el.style.display==='none'?'block':'none'};
 $('q-mark-done').onclick=()=>{qState.done[qState.surah]=!qState.done[qState.surah];save('mihrap_quran_v1',qState);updateChips()};
+$('q-lit-toggle').onclick=()=>{qState.showLit=!qState.showLit;save('mihrap_quran_v1',qState);loadSurah(qState.surah)};
 $('q-meal-toggle').onclick=()=>{qState.showMeal=!qState.showMeal;save('mihrap_quran_v1',qState);loadSurah(qState.surah)};
-$('q-bookmark').onclick=()=>{qState.bookmark={s:qState.surah,a:1};save('mihrap_quran_v1',qState);updateChips();$('q-meta').textContent=`Yer imi kaydedildi (${qState.surah}:1)`};
-$('q-loop').onclick=()=>{qState.loop=!qState.loop;qAudio.loop=qState.loop;save('mihrap_quran_v1',qState);updateChips()};
+$('q-bookmark').onclick=()=>{qState.bookmark={s:qState.surah,a:(qAyahs[qIdx]?.n)||1};save('mihrap_quran_v1',qState);updateChips();$('q-meta').textContent=`Yer imi: ${qState.bookmark.s}:${qState.bookmark.a}`};
+$('q-loop').onclick=()=>{qState.loop=!qState.loop;qAudio.loop=false;save('mihrap_quran_v1',qState);updateChips()};
 $('q-speed').onclick=()=>{const s=[1,1.25,1.5,0.8];qState.speed=s[(s.indexOf(qState.speed)+1)%s.length];qAudio.playbackRate=qState.speed;save('mihrap_quran_v1',qState);updateChips()};
-$('q-audio-btn').onclick=async()=>{
-  if(!qAudio.paused){qAudio.pause();$('q-audio-btn').textContent='▶';return}
-  try{qAudio.playbackRate=qState.speed;await qAudio.play();$('q-audio-btn').textContent='❚❚'}
-  catch{$('q-meta').textContent='Ses açılamadı'}
-};
-qAudio.onended=()=>{$('q-audio-btn').textContent='▶'};
+$('q-audio-btn').onclick=()=>{if(qPlaying)stopQuranAudio();else playAyahAt(qIdx)};
 
-/* Umre Rehberi */
 const UMRE_MODULES=[
   {id:'seyahat',ico:'✈',title:'Seyahat Rehberi',sub:'Sınır geçişleri & prosedür',html:'<p style="margin:0">Pasaport, vize/Nusuk kayıtları ve otel belgelerini çevrimdışı da açılabilir şekilde saklayın.</p>'},
   {id:'rota',ico:'🧭',title:'Rota Simülasyonu',sub:'Adım adım Beytullah’a',html:'<p style="margin:0">Havalimanı → Otel → İhram/Abdest → Harem kapı seçimi → Tavaf → Sa’y.</p>'},
