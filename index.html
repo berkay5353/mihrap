@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#113A32">
 <link rel="manifest" href="manifest.json">
 <title>Mihrap</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F4F1EA;--surface:#FFFFFF;--ink:#13221F;--muted:#5C6B66;--emerald:#113A32;--emerald-2:#1C5247;--gold:#C5964C;--line:#E2DDD2;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#0C1A17;--surface:#132722;--ink:#EEEAE0;--muted:#9DB0A9;--line:#24403A}}
@@ -44,10 +44,10 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
 .dh-core{position:relative;z-index:1;width:152px;height:152px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#1d5c50,#113A32);color:#F7F5F0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .compass-dial{width:76px;height:76px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:28px;flex-shrink:0;transition:transform .15s linear}
 
-/* Tam ekran Umre Rehberi katmanı */
-.umre-screen{position:fixed;inset:0;z-index:999;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));display:none}
-.umre-screen.open{display:block}
-.umre-wrap{max-width:460px;margin:0 auto;display:grid;gap:12px}
+/* Tam ekran katmanlar (Umre & Kur'an) */
+.overlay-screen{position:fixed;inset:0;z-index:999;background:var(--bg);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));display:none}
+.overlay-screen.open{display:block}
+.overlay-wrap{max-width:460px;margin:0 auto;display:grid;gap:12px}
 .umre-banner{background:linear-gradient(180deg,rgba(17,58,50,.92),rgba(17,58,50,.72)),radial-gradient(circle at 50% 15%,rgba(197,150,76,.35),transparent 65%);color:#F7F5F0;border-radius:22px;padding:18px;text-align:center;border:1px solid rgba(197,150,76,.35)}
 .umre-banner h2{font-size:32px;color:#F7F5F0}
 .umre-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -57,6 +57,20 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
 .umre-tile small{display:block;font-size:10.5px;line-height:1.25;margin-top:2px}
 .umre-chevron{margin-left:auto;color:var(--muted);font-size:14px}
 .umre-detail{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+
+.q-chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.q-chips::-webkit-scrollbar{display:none}
+.q-chip{flex:0 0 auto;padding:6px 12px;font-size:12px;white-space:nowrap}
+.q-chip.active{background:var(--emerald);color:#F7F5F0;border-color:var(--emerald)}
+.q-sheet{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 16px;display:grid;gap:16px}
+.q-ayah{border-bottom:1px dashed var(--line);padding-bottom:14px}
+.q-ayah:last-child{border-bottom:0;padding-bottom:0}
+.q-ar{font-family:'Amiri',serif;font-size:28px;line-height:2.15;text-align:right;direction:rtl}
+.q-badge{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
+.q-tr{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.55}
+.q-dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:1000}
+.q-dock-inner{max-width:460px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.q-play{width:46px;height:46px;border-radius:50%;background:var(--emerald);color:#F7F5F0;border:0;font-size:16px;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -161,6 +175,14 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
 
   <section class="card row">
     <div>
+      <b>Kur'an-ı Kerim</b><br>
+      <small id="quran-home-sub">Oku, dinle, anlamıyla buluş</small>
+    </div>
+    <button id="open-quran" type="button">Aç →</button>
+  </section>
+
+  <section class="card row">
+    <div>
       <b>Umre Rehberi</b><br>
       <small>Sınırdan Beytullah'a hazırlık &amp; modüller</small>
     </div>
@@ -179,9 +201,64 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
   </section>
 </main>
 
-<!-- Ayrı tam ekran Umre Rehberi -->
-<div id="umre-screen" class="umre-screen" role="dialog" aria-modal="true" aria-label="Umre Rehberi">
-  <div class="umre-wrap">
+<!-- Tam ekran Kur'an okuyucu -->
+<div id="quran-screen" class="overlay-screen" role="dialog" aria-modal="true" aria-label="Kur'an-ı Kerim">
+  <div class="overlay-wrap">
+    <div class="row">
+      <button id="close-quran" type="button">←</button>
+      <div style="text-align:center;flex:1;min-width:0">
+        <b id="q-title" style="display:block;font-size:15px">Fatiha</b>
+        <small id="q-meta">Sure 1 / 114</small>
+      </div>
+      <button id="q-meal-toggle" type="button" style="padding:7px 11px;font-size:12px">Meal</button>
+    </div>
+
+    <div class="row" style="gap:6px">
+      <button id="q-prev-surah" type="button" style="padding:7px 12px">‹</button>
+      <select id="q-surah-select" aria-label="Sure seç" style="flex:1;min-width:0"></select>
+      <button id="q-next-surah" type="button" style="padding:7px 12px">›</button>
+    </div>
+
+    <div class="q-chips" id="q-chips">
+      <button type="button" class="q-chip" data-s="1">Fatiha</button>
+      <button type="button" class="q-chip" data-s="18">Kehf</button>
+      <button type="button" class="q-chip" data-s="36">Yasin</button>
+      <button type="button" class="q-chip" data-s="67">Mülk</button>
+      <button type="button" class="q-chip" data-s="112">İhlas</button>
+      <button type="button" class="q-chip" id="q-hatim-btn">Hatim Takibi</button>
+    </div>
+
+    <div id="q-hatim-box" class="card" style="display:none;padding:12px">
+      <div class="row">
+        <b style="font-size:13px">Hatim İlerlemesi</b>
+        <small id="q-hatim-txt">0 / 114 sure</small>
+      </div>
+      <div class="bar" style="background:var(--line);margin-top:8px"><span id="q-hatim-bar" style="display:block;height:100%;width:0;background:var(--emerald)"></span></div>
+      <div class="row" style="margin-top:10px">
+        <small>Bu sureyi okundu işaretle</small>
+        <button type="button" id="q-mark-done" style="padding:5px 11px;font-size:12px">Tamamlandı</button>
+      </div>
+    </div>
+
+    <div id="q-sheet" class="q-sheet">
+      <small id="q-status">Sure yükleniyor...</small>
+    </div>
+  </div>
+
+  <div class="q-dock">
+    <div class="q-dock-inner">
+      <button type="button" id="q-bookmark" title="Yer imi">🔖</button>
+      <button type="button" id="q-loop" title="Tekrar">↻</button>
+      <button type="button" id="q-audio-btn" class="q-play" aria-label="Dinle">▶</button>
+      <button type="button" id="q-speed" style="padding:7px 10px;font-size:12px">1.0x</button>
+    </div>
+    <audio id="q-audio" preload="none"></audio>
+  </div>
+</div>
+
+<!-- Tam ekran Umre Rehberi -->
+<div id="umre-screen" class="overlay-screen" role="dialog" aria-modal="true" aria-label="Umre Rehberi">
+  <div class="overlay-wrap">
     <div class="row">
       <button id="close-umre" type="button">← Geri</button>
       <small>12 Modül</small>
@@ -326,43 +403,34 @@ const ITEMS=[
 ];
 const GOALS=[33,99,100,500],CIRC=2*Math.PI*80;
 const dh={idx:0,goalIdx:0,counts:{},tesbihStep:0,tesbihRounds:0,asmaIdx:0,...load('mihrap_dhikr_v1',{})};
-
 function renderDhikr(){
   const item=ITEMS[dh.idx]||ITEMS[0],isTesbih=Array.isArray(item.steps),isAsma=Boolean(item.asma);
   $('dh-tabs').innerHTML=ITEMS.map((it,i)=>`<button type="button" class="dh-tab ${i===dh.idx?'active':''}" data-i="${i}">${it.cat}</button>`).join('');
   $('dh-asma-wrap').style.display=isAsma?'block':'none';
-
   if(isTesbih){
     const stepIdx=dh.tesbihStep||0,active=item.steps[stepIdx]||item.steps[0],count=dh.counts.Tesbih||0;
     $('dh-ar').textContent=active.ar;$('dh-tr').textContent=active.tr;$('dh-mean').textContent=active.mean;
     $('dh-ref').textContent=`${active.ref} · Tur: ${dh.tesbihRounds||0}`;
     $('dh-count').textContent=count;$('dh-goal-txt').textContent='33';$('dh-rem').textContent=`kalan: ${Math.max(0,33-count)}`;
     $('dh-target-btn').textContent=`${stepIdx+1}/3 · 33`;
-    $('dh-arc').style.strokeDashoffset=CIRC*(1-(count/33));
-    return;
+    $('dh-arc').style.strokeDashoffset=CIRC*(1-(count/33));return;
   }
-
   if(isAsma){
     const aIdx=dh.asmaIdx||0,asma=ASMA_LIST[aIdx]||ASMA_LIST[0];
     $('dh-asma-select').innerHTML=ASMA_LIST.map((a,i)=>`<option value="${i}" ${i===aIdx?'selected':''}>${a.tr}</option>`).join('');
-    const key='asma_'+asma.tr,goal=GOALS[dh.goalIdx]??33,count=dh.counts[key]||0;
-    const inCycle=count%goal,rem=inCycle===0&&count>0?0:goal-inCycle;
+    const key='asma_'+asma.tr,goal=GOALS[dh.goalIdx]??33,count=dh.counts[key]||0,inCycle=count%goal,rem=inCycle===0&&count>0?0:goal-inCycle;
     $('dh-ar').textContent=asma.ar;$('dh-tr').textContent=asma.tr;$('dh-mean').textContent=asma.mean;
     $('dh-ref').textContent='Esmâ-ül Hüsnâ · Niyet ve tefekkürle';
     $('dh-count').textContent=count;$('dh-goal-txt').textContent=goal;$('dh-rem').textContent=`kalan: ${rem}`;
     $('dh-target-btn').textContent=`Hedef: ${goal}`;
-    $('dh-arc').style.strokeDashoffset=CIRC*(1-(count===0?0:(inCycle===0?1:inCycle/goal)));
-    return;
+    $('dh-arc').style.strokeDashoffset=CIRC*(1-(count===0?0:(inCycle===0?1:inCycle/goal)));return;
   }
-
-  const goal=GOALS[dh.goalIdx]??item.goal,count=dh.counts[item.cat]||0;
-  const inCycle=count%goal,rem=inCycle===0&&count>0?0:goal-inCycle;
+  const goal=GOALS[dh.goalIdx]??item.goal,count=dh.counts[item.cat]||0,inCycle=count%goal,rem=inCycle===0&&count>0?0:goal-inCycle;
   $('dh-ar').textContent=item.ar;$('dh-tr').textContent=item.tr;$('dh-mean').textContent=item.mean;$('dh-ref').textContent=item.ref;
   $('dh-count').textContent=count;$('dh-goal-txt').textContent=goal;$('dh-rem').textContent=`kalan: ${rem}`;
   $('dh-target-btn').textContent=`Hedef: ${goal}`;
   $('dh-arc').style.strokeDashoffset=CIRC*(1-(count===0?0:(inCycle===0?1:inCycle/goal)));
 }
-
 $('dh-tabs').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;dh.idx=+b.dataset.i;save('mihrap_dhikr_v1',dh);renderDhikr()};
 $('dh-asma-select').onchange=e=>{dh.asmaIdx=+e.target.value;save('mihrap_dhikr_v1',dh);renderDhikr()};
 $('dh-ring-btn').onclick=()=>{
@@ -396,35 +464,100 @@ const ezanAudio=$('ezan-audio');
 $('ezan-play').onclick=async()=>{try{await ezanAudio.play();$('ezan-status').textContent='Çalıyor'}catch{$('ezan-status').textContent='./ezan.mp3 bulunamadı veya izin gerek'}};
 $('ezan-stop').onclick=()=>{ezanAudio.pause();ezanAudio.currentTime=0;$('ezan-status').textContent='Durduruldu'};
 
+/* Kur'an-ı Kerim okuyucu */
+const SURAHS=['Fatiha','Bakara','Âl-i İmrân','Nisâ','Mâide','En’âm','A’râf','Enfâl','Tevbe','Yûnus','Hûd','Yûsuf','Ra’d','İbrâhîm','Hicr','Nahl','İsrâ','Kehf','Meryem','Tâ-Hâ','Enbiyâ','Hac','Mü’minûn','Nûr','Furkân','Şuarâ','Neml','Kasas','Ankebût','Rûm','Lokmân','Secde','Ahzâb','Sebe’','Fâtır','Yâ-Sîn','Sâffât','Sâd','Zümer','Mü’min','Fussilet','Şûrâ','Zuhruf','Duhân','Câsiye','Ahkâf','Muhammed','Fetih','Hucurât','Kâf','Zâriyât','Tûr','Necm','Kamer','Rahmân','Vâkıa','Hadîd','Mücâdele','Haşr','Mümtehine','Saff','Cuma','Münâfikûn','Tegâbün','Talâk','Tahrîm','Mülk','Kalem','Hâkka','Meâric','Nûh','Cin','Müzzemmil','Müddessir','Kıyâme','İnsân','Mürselât','Nebe’','Nâziât','Abese','Tekvîr','İnfitâr','Mutaffifîn','İnşikâk','Bürûc','Târık','A’lâ','Gâşiye','Fecr','Beled','Şems','Leyl','Duhâ','İnşirâh','Tîn','Alak','Kadir','Beyyine','Zilzâl','Âdiyât','Kâria','Tekâsür','Asr','Hümeze','Fîl','Kureyş','Mâûn','Kevser','Kâfirûn','Nasr','Tebbet','İhlâs','Felak','Nâs'];
+const qState={surah:1,showMeal:true,loop:false,speed:1,bookmark:null,done:{},...load('mihrap_quran_v1',{})};
+const qAudio=$('q-audio');
+
+function fillSurahSelect(){
+  $('q-surah-select').innerHTML=SURAHS.map((n,i)=>`<option value="${i+1}" ${i+1===qState.surah?'selected':''}>${i+1}. ${n}</option>`).join('');
+}
+function updateChips(){
+  document.querySelectorAll('#q-chips .q-chip[data-s]').forEach(b=>b.classList.toggle('active',+b.dataset.s===qState.surah));
+  const doneCount=Object.values(qState.done||{}).filter(Boolean).length;
+  $('q-hatim-txt').textContent=`${doneCount} / 114 sure`;
+  $('q-hatim-bar').style.width=`${(doneCount/114)*100}%`;
+  $('q-mark-done').textContent=qState.done?.[qState.surah]?'Okundu ✓':'Tamamlandı';
+  $('q-loop').style.borderColor=qState.loop?'var(--gold)':'var(--line)';
+  $('q-speed').textContent=`${qState.speed.toFixed(1)}x`;
+  $('quran-home-sub').textContent=`Son: ${SURAHS[(qState.surah||1)-1]}${qState.bookmark?` · Yer imi: ${qState.bookmark.s}:${qState.bookmark.a}`:''}`;
+}
+async function loadSurah(num){
+  qState.surah=Math.min(114,Math.max(1,num));
+  save('mihrap_quran_v1',qState);
+  fillSurahSelect();updateChips();
+  $('q-title').textContent=SURAHS[qState.surah-1];
+  $('q-meta').textContent=`Sure ${qState.surah} / 114`;
+  qAudio.pause();qAudio.src=`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${qState.surah}.mp3`;
+  $('q-audio-btn').textContent='▶';
+
+  const cacheKey='mihrap_q_cache_'+qState.surah;
+  let data=load(cacheKey,null);
+  if(!data){
+    $('q-sheet').innerHTML='<small>Sure yükleniyor...</small>';
+    try{
+      const [arRes,trRes]=await Promise.all([
+        fetch(`https://api.alquran.cloud/v1/surah/${qState.surah}/quran-uthmani`),
+        fetch(`https://api.alquran.cloud/v1/surah/${qState.surah}/tr.diyanet`)
+      ]);
+      const arJson=await arRes.json(),trJson=await trRes.json();
+      data=(arJson.data?.ayahs||[]).map((ay,i)=>({n:ay.numberInSurah,ar:ay.text,tr:trJson.data?.ayahs?.[i]?.text||''}));
+      save(cacheKey,data);
+    }catch{
+      $('q-sheet').innerHTML='<small>Bağlantı kurulamadı. Önbellekte kayıtlı sure yoksa interneti kontrol edin.</small>';
+      return;
+    }
+  }
+  renderAyahs(data);
+}
+function renderAyahs(ayahs){
+  $('q-sheet').innerHTML=ayahs.map(a=>`
+    <div class="q-ayah" id="ayah-${a.n}">
+      <div class="q-ar">${a.ar}<span class="q-badge">${a.n}</span></div>
+      ${qState.showMeal?`<div class="q-tr">${a.n}. ${a.tr}</div>`:''}
+    </div>
+  `).join('');
+}
+$('open-quran').onclick=()=>{$('quran-screen').classList.add('open');loadSurah(qState.surah)};
+$('close-quran').onclick=()=>{qAudio.pause();$('quran-screen').classList.remove('open');updateChips()};
+$('q-surah-select').onchange=e=>loadSurah(+e.target.value);
+$('q-prev-surah').onclick=()=>loadSurah(qState.surah-1);
+$('q-next-surah').onclick=()=>loadSurah(qState.surah+1);
+$('q-chips').onclick=e=>{const b=e.target.closest('.q-chip[data-s]');if(b)loadSurah(+b.dataset.s)};
+$('q-hatim-btn').onclick=()=>{const el=$('q-hatim-box');el.style.display=el.style.display==='none'?'block':'none'};
+$('q-mark-done').onclick=()=>{qState.done[qState.surah]=!qState.done[qState.surah];save('mihrap_quran_v1',qState);updateChips()};
+$('q-meal-toggle').onclick=()=>{qState.showMeal=!qState.showMeal;save('mihrap_quran_v1',qState);loadSurah(qState.surah)};
+$('q-bookmark').onclick=()=>{qState.bookmark={s:qState.surah,a:1};save('mihrap_quran_v1',qState);updateChips();$('q-meta').textContent=`Yer imi kaydedildi (${qState.surah}:1)`};
+$('q-loop').onclick=()=>{qState.loop=!qState.loop;qAudio.loop=qState.loop;save('mihrap_quran_v1',qState);updateChips()};
+$('q-speed').onclick=()=>{const s=[1,1.25,1.5,0.8];qState.speed=s[(s.indexOf(qState.speed)+1)%s.length];qAudio.playbackRate=qState.speed;save('mihrap_quran_v1',qState);updateChips()};
+$('q-audio-btn').onclick=async()=>{
+  if(!qAudio.paused){qAudio.pause();$('q-audio-btn').textContent='▶';return}
+  try{qAudio.playbackRate=qState.speed;await qAudio.play();$('q-audio-btn').textContent='❚❚'}
+  catch{$('q-meta').textContent='Ses açılamadı'}
+};
+qAudio.onended=()=>{$('q-audio-btn').textContent='▶'};
+
+/* Umre Rehberi */
 const UMRE_MODULES=[
-  {id:'seyahat',ico:'✈',title:'Seyahat Rehberi',sub:'Sınır geçişleri & prosedür',html:'<p style="margin:0">Pasaport, vize/Nusuk kayıtları ve otel voucher belgelerini çevrimdışı da açılabilir şekilde saklayın.</p>'},
+  {id:'seyahat',ico:'✈',title:'Seyahat Rehberi',sub:'Sınır geçişleri & prosedür',html:'<p style="margin:0">Pasaport, vize/Nusuk kayıtları ve otel belgelerini çevrimdışı da açılabilir şekilde saklayın.</p>'},
   {id:'rota',ico:'🧭',title:'Rota Simülasyonu',sub:'Adım adım Beytullah’a',html:'<p style="margin:0">Havalimanı → Otel → İhram/Abdest → Harem kapı seçimi → Tavaf → Sa’y.</p>'},
   {id:'ibadet',ico:'☾',title:'Umre İbadeti',sub:'Adım adım umre & dualar',html:'<ol style="margin:0;padding-left:18px;display:grid;gap:6px"><li>Mikat öncesi temizlik, niyet ve telbiye.</li><li>Tavaf (7 şavt).</li><li>Sa’y (Safa–Merve 7 gidiş-geliş).</li><li>Tıraş/kısaltma ile çıkış.</li></ol>'},
   {id:'mikat',ico:'📍',title:'Mikat Mahalleri',sub:'İhram sınırları',html:'<p style="margin:0">Hava yoluyla gelenler uçak anonsundaki sınırda niyet eder; bölgeye göre Cuhfe, Zülhuleyfe veya Karnü’l-Menâzil esas alınır.</p>'},
-  {id:'otel',ico:'🏨',title:'Otel & Restoran',sub:'Önerilen mekânlar',html:'<p style="margin:0">Harem’e yürüme mesafesi ve asansör yoğunluğunu gözetin; ilk günlerde sıcak/dengeli beslenin.</p>'},
+  {id:'otel',ico:'🏨',title:'Otel & Restoran',sub:'Önerilen mekânlar',html:'<p style="margin:0">Harem’e yürüme mesafesi ve asansör yoğunluğunu gözetin.</p>'},
   {id:'gezilecek',ico:'📷',title:'Gezilecek Yerler',sub:'Mekke & Medine',html:'<p style="margin:0">Mekke: Sevr, Nur Dağı. Medine: Mescid-i Nebevî, Ravza, Kuba, Uhud.</p>'},
-  {id:'karavan',ico:'🚐',title:'Karavanla Umre',sub:'Saha deneyimleri',html:'<p style="margin:0">Park kuralları, su/atık noktaları ve sıcak iklime uygun gölgelendirme planı yapın.</p>'},
-  {id:'otopark',ico:'P',title:'Otoparklar',sub:'Mekke & Medine',html:'<p style="margin:0">Harem çevresi belediye/AVM otoparkları ve servis hatlarını önceden kontrol edin.</p>'},
+  {id:'karavan',ico:'🚐',title:'Karavanla Umre',sub:'Saha deneyimleri',html:'<p style="margin:0">Park kuralları, su/atık noktaları ve gölgelendirme planı yapın.</p>'},
+  {id:'otopark',ico:'P',title:'Otoparklar',sub:'Mekke & Medine',html:'<p style="margin:0">Harem çevresi otopark ve servis hatlarını önceden kontrol edin.</p>'},
   {id:'hazirlik',ico:'✓',title:'Hazırlık Listesi',sub:'Evrak, ihram, çanta',interactive:'checklist'},
   {id:'maliyet',ico:'🧮',title:'Maliyet Hesapla',sub:'Tahmini gider',interactive:'cost'},
   {id:'acil',ico:'☎',title:'Acil Numaralar',sub:'Resmî & irtibat',html:'<p style="margin:0">Acil: <b>999 / 911</b> · Sağlık: <b>997</b> · Tur ve konsolosluk numaralarını not edin.</p>'},
   {id:'sozluk',ico:'文',title:'Acil Sözlük',sub:'Arapça & İngilizce',html:'<ul style="margin:0;padding-left:18px;display:grid;gap:5px"><li><b>Eyne’l-funduk?</b> — Otel nerede?</li><li><b>Bikem hâzâ?</b> — Bu ne kadar?</li><li><b>Saydeliyye</b> — Eczane</li></ul>'}
 ];
 const CHECK_ITEMS=['Pasaport & vize çıktısı','İhram örtüsü / rahat kıyafet','Kokusuz sabun & krem','Şarj kablosu & powerbank','Kişisel ilaçlar & bant'];
-let activeUmreMod=null;
-
 function renderUmreGrid(){
-  $('umre-grid').innerHTML=UMRE_MODULES.map(m=>`
-    <button type="button" class="umre-tile" data-id="${m.id}">
-      <span class="umre-ico">${m.ico}</span>
-      <span style="min-width:0"><b>${m.title}</b><small>${m.sub}</small></span>
-      <span class="umre-chevron">›</span>
-    </button>
-  `).join('');
+  $('umre-grid').innerHTML=UMRE_MODULES.map(m=>`<button type="button" class="umre-tile" data-id="${m.id}"><span class="umre-ico">${m.ico}</span><span style="min-width:0"><b>${m.title}</b><small>${m.sub}</small></span><span class="umre-chevron">›</span></button>`).join('');
 }
 function openUmreDetail(id){
   const m=UMRE_MODULES.find(x=>x.id===id);if(!m)return;
-  activeUmreMod=id;
   $('umre-detail-title').textContent=m.title;
   const st=load('mihrap_umre_v1',{});
   if(m.interactive==='checklist'){
@@ -442,9 +575,9 @@ function openUmreDetail(id){
 $('open-umre').onclick=()=>{renderUmreGrid();$('umre-screen').classList.add('open')};
 $('close-umre').onclick=()=>{$('umre-screen').classList.remove('open')};
 $('umre-grid').onclick=e=>{const tile=e.target.closest('.umre-tile');if(tile)openUmreDetail(tile.dataset.id)};
-$('umre-detail-close').onclick=()=>{activeUmreMod=null;$('umre-detail').style.display='none'};
+$('umre-detail-close').onclick=()=>{$('umre-detail').style.display='none'};
 
-options();qibla();renderDhikr();kaza();refresh();setInterval(tick,1000);
+options();qibla();renderDhikr();kaza();updateChips();refresh();setInterval(tick,1000);
 </script>
 </body>
 </html>
