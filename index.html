@@ -56,6 +56,8 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
 .umre-tile small{display:block;font-size:10.5px;line-height:1.25;margin-top:2px}
 .umre-chevron{margin-left:auto;color:var(--muted);font-size:14px}
 .umre-detail{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.dict-row{padding:9px 0;border-top:1px solid var(--line)}
+.dict-row:first-child{border-top:0;padding-top:0}
 
 .q-chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .q-chips::-webkit-scrollbar{display:none}
@@ -133,10 +135,12 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
       </div>
     </div>
     <div id="dh-tabs" class="dh-tabs"></div>
-    <div style="padding:14px 16px 18px;display:grid;gap:14px">
-      <div id="dh-asma-wrap" style="display:none">
-        <select id="dh-asma-select" aria-label="Esmâ-ül Hüsnâ seç" style="width:100%;border-radius:12px"></select>
-      </div>
+    <div style="padding:14px 16px 18px;display:grid;gap:12px">
+      <div id="dh-salavat-wrap" style="display:none"><select id="dh-salavat-select" aria-label="Salavat seç" style="width:100%;border-radius:12px"></select></div>
+      <div id="dh-istigfar-wrap" style="display:none"><select id="dh-istigfar-select" aria-label="İstiğfar seç" style="width:100%;border-radius:12px"></select></div>
+      <div id="dh-asma-wrap" style="display:none"><select id="dh-asma-select" aria-label="Esmâ-ül Hüsnâ seç" style="width:100%;border-radius:12px"></select></div>
+      <div id="dh-dua-wrap" style="display:none"><select id="dh-dua-select" aria-label="Dua seç" style="width:100%;border-radius:12px"></select></div>
+
       <div class="dh-box">
         <div id="dh-ar" dir="rtl" style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;line-height:1.4">سُبْحَانَ اللَّهِ</div>
         <div class="dh-pill" id="dh-tr">Sübhanallah</div>
@@ -191,7 +195,7 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
   <section class="card row">
     <div>
       <b>Umre Rehberi</b><br>
-      <small>Sınırdan Beytullah'a hazırlık &amp; modüller</small>
+      <small>Sınırdan Beytullah'a hazırlık &amp; sözlük</small>
     </div>
     <button id="open-umre" type="button">Rehberi Aç →</button>
   </section>
@@ -221,13 +225,11 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
         <button id="q-meal-toggle" type="button" style="padding:7px 9px;font-size:11px">Meal</button>
       </div>
     </div>
-
     <div class="row" style="gap:6px">
       <button id="q-prev-surah" type="button" style="padding:7px 12px">‹</button>
       <select id="q-surah-select" aria-label="Sure seç" style="flex:1;min-width:0"></select>
       <button id="q-next-surah" type="button" style="padding:7px 12px">›</button>
     </div>
-
     <div class="q-chips" id="q-chips">
       <button type="button" class="q-chip" data-s="1">Fatiha</button>
       <button type="button" class="q-chip" data-s="18">Kehf</button>
@@ -236,24 +238,13 @@ textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1p
       <button type="button" class="q-chip" data-s="112">İhlas</button>
       <button type="button" class="q-chip" id="q-hatim-btn">Hatim Takibi</button>
     </div>
-
     <div id="q-hatim-box" class="card" style="display:none;padding:12px">
-      <div class="row">
-        <b style="font-size:13px">Hatim İlerlemesi</b>
-        <small id="q-hatim-txt">0 / 114 sure</small>
-      </div>
+      <div class="row"><b style="font-size:13px">Hatim İlerlemesi</b><small id="q-hatim-txt">0 / 114 sure</small></div>
       <div class="bar" style="background:var(--line);margin-top:8px"><span id="q-hatim-bar" style="display:block;height:100%;width:0;background:var(--emerald)"></span></div>
-      <div class="row" style="margin-top:10px">
-        <small>Bu sureyi okundu işaretle</small>
-        <button type="button" id="q-mark-done" style="padding:5px 11px;font-size:12px">Tamamlandı</button>
-      </div>
+      <div class="row" style="margin-top:10px"><small>Bu sureyi okundu işaretle</small><button type="button" id="q-mark-done" style="padding:5px 11px;font-size:12px">Tamamlandı</button></div>
     </div>
-
-    <div id="q-sheet" class="q-sheet">
-      <small id="q-status">Sure yükleniyor...</small>
-    </div>
+    <div id="q-sheet" class="q-sheet"><small id="q-status">Sure yükleniyor...</small></div>
   </div>
-
   <div class="q-dock">
     <div class="q-dock-inner">
       <button type="button" id="q-bookmark" title="Yer imi">🔖</button>
@@ -392,30 +383,53 @@ const TESBIH_STEPS=[
   {ar:'الْحَمْدُ لِلَّهِ',tr:'Elhamdülillah',mean:'Hamd ve şükür yalnızca Allah’adır',ref:'Tesbih · 2/3 (33)'},
   {ar:'اللَّهُ أَكْبَرُ',tr:'Allahu Ekber',mean:'Allah en büyüktür',ref:'Tesbih · 3/3 (33)'}
 ];
+const SALAVAT_LIST=[
+  {id:'salli',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',tr:'Allahümme Salli',mean:'Efendimiz Muhammed’e salât ve selam eyle',ref:'Tesbihat',goal:100},
+  {id:'ibrahimiye',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',tr:'Salât-ı İbrâhimiye',mean:'Namaz oturuşunda okunan temel salavat',ref:'Kütüb-i Sitte',goal:33},
+  {id:'tefriciye',ar:'صَلَاةً تَنْحَلُّ بِهَا الْعُقَدُ',tr:'Salât-ı Tefriciye',mean:'Sıkıntıların giderilmesi niyetiyle okunan salavat',ref:'Geleneksel Evrad',goal:100},
+  {id:'munciye',ar:'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ صَلَاةً تُنْجِينَا',tr:'Salât-ı Münciye',mean:'Kurtuluş ve esenlik talebiyle okunan salavat',ref:'Geleneksel Evrad',goal:33}
+];
+const ISTIGFAR_LIST=[
+  {id:'azim',ar:'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ',tr:'Estağfirullah el-Azîm',mean:'Azîm olan Allah’tan bağışlanma dilerim',ref:'Hadis: Ebû Dâvûd',goal:100},
+  {id:'sade',ar:'أَسْتَغْفِرُ اللَّهَ',tr:'Estağfirullah',mean:'Allah’tan bağışlanma dilerim',ref:'Genel İstiğfar',goal:100},
+  {id:'seyyid',ar:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ',tr:'Seyyidü’l-İstiğfar',mean:'İstiğfarların efendisi; Rabbim Sensin',ref:'Hadis: Buhârî',goal:33}
+];
 const ASMA_LIST=[
-  {ar:'الرَّحْمَنُ',tr:'Er-Rahmân',mean:'Dünyada bütün mahlûkata merhamet eden'},
-  {ar:'الرَّحِيمُ',tr:'Er-Rahîm',mean:'Ahirette müminlere özel merhamet eden'},
-  {ar:'الْمَلِكُ',tr:'El-Melik',mean:'Mülkün gerçek ve mutlak sahibi'},
-  {ar:'الْقُدُّوسُ',tr:'El-Kuddûs',mean:'Her türlü eksiklikten münezzeh'},
-  {ar:'السَّلَامُ',tr:'Es-Selâm',mean:'Esenlik veren, her tehlikeden koruyan'},
-  {ar:'الْغَفُورُ',tr:'El-Gafûr',mean:'Mağfireti ve bağışlaması sonsuz olan'},
-  {ar:'الْوَدُودُ',tr:'El-Vedûd',mean:'Salih kullarını seven ve sevilen'},
-  {ar:'الْحَيُّ الْقَيُّومُ',tr:'El-Hayy el-Kayyûm',mean:'Ezeli ve ebedi diri, her şeyi ayakta tutan'}
+  {ar:'اللَّهُ',tr:'Allâh',mean:'Kâinatın ve bütün varlıkların tek yaratıcısı'},{ar:'الرَّحْمَنُ',tr:'Er-Rahmân',mean:'Dünyada bütün mahlûkata merhamet eden'},{ar:'الرَّحِيمُ',tr:'Er-Rahîm',mean:'Ahirette müminlere özel merhamet eden'},{ar:'الْمَلِكُ',tr:'El-Melik',mean:'Mülkün gerçek ve mutlak sahibi'},{ar:'الْقُدُّوسُ',tr:'El-Kuddûs',mean:'Her türlü eksiklikten münezzeh'},{ar:'السَّلَامُ',tr:'Es-Selâm',mean:'Esenlik veren, her tehlikeden koruyan'},{ar:'الْمُؤْمِنُ',tr:'El-Mü’min',mean:'Güven veren, koruyan ve doğrulayan'},{ar:'الْمُهَيْمِنُ',tr:'El-Müheymin',mean:'Her şeyi görüp gözeten, koruyan'},{ar:'الْعَزِيزُ',tr:'El-Azîz',mean:'Mutlak galip, izzet ve kudret sahibi'},{ar:'الْجَبَّارُ',tr:'El-Cebbâr',mean:'İradesini her şeye yürüten'},{ar:'الْمُتَكَبِّرُ',tr:'El-Mütekebbir',mean:'Büyüklük ve azameti sonsuz olan'},{ar:'الْخَالِقُ',tr:'El-Hâlık',mean:'Yoktan var eden, her şeyi yaratan'},{ar:'الْبَارِئُ',tr:'El-Bâri’',mean:'Varlıkları uyumlu yaratan'},{ar:'الْمُصَوِّرُ',tr:'El-Musavvir',mean:'Her varlığa şekil veren'},{ar:'الْغَفَّارُ',tr:'El-Gaffâr',mean:'Günahları örten ve bağışlayan'},{ar:'الْقَهَّارُ',tr:'El-Kahhâr',mean:'Her şeye üstün gelen'},{ar:'الْوَهَّابُ',tr:'El-Vehhâb',mean:'Bol bol ihsan eden'},{ar:'الرَّزَّاقُ',tr:'Er-Rezzâk',mean:'Bütün canlıların rızkını veren'},{ar:'الْفَتَّاحُ',tr:'El-Fettâh',mean:'Hayır kapılarını açan'},{ar:'الْعَلِيمُ',tr:'El-Alîm',mean:'Her şeyi hakkıyla bilen'},
+  {ar:'الْقَابِضُ',tr:'El-Kâbıd',mean:'Dilediğine rızkı daraltan'},{ar:'الْبَاسِطُ',tr:'El-Bâsıt',mean:'Rızkı genişleten'},{ar:'الْخَافِضُ',tr:'El-Hâfıd',mean:'Dereceleri alçaltan'},{ar:'الرَّافِعُ',tr:'Er-Râfi’',mean:'Dereceleri yükselten'},{ar:'الْمُعِزُّ',tr:'El-Mu’izz',mean:'İzzet ve şeref veren'},{ar:'الْمُذِلُّ',tr:'El-Müzill',mean:'Zillete düşüren'},{ar:'السَّمِيعُ',tr:'Es-Semî’',mean:'Her şeyi işiten'},{ar:'الْبَصِيرُ',tr:'El-Basîr',mean:'Her şeyi gören'},{ar:'الْحَكَمُ',tr:'El-Hakem',mean:'Mutlak hüküm sahibi'},{ar:'الْعَدْلُ',tr:'El-Adl',mean:'Mutlak adalet sahibi'},{ar:'اللَّطِيفُ',tr:'El-Latîf',mean:'En ince işleri bilen'},{ar:'الْخَبِيرُ',tr:'El-Habîr',mean:'İç yüzünden haberdar olan'},{ar:'الْحَلِيمُ',tr:'El-Halîm',mean:'Yumuşak davranan'},{ar:'الْعَظِيمُ',tr:'El-Azîm',mean:'Zatı ve sıfatları yüce olan'},{ar:'الْغَفُورُ',tr:'El-Gafûr',mean:'Mağfireti sonsuz olan'},{ar:'الشَّكُورُ',tr:'Eş-Şekûr',mean:'Az amele çok sevap veren'},{ar:'الْعَلِيُّ',tr:'El-Aliyy',mean:'En yüce olan'},{ar:'الْكَبِيرُ',tr:'El-Kebîr',mean:'Büyüklükte eşi olmayan'},{ar:'الْحَفِيظُ',tr:'El-Hafîz',mean:'Koruyup muhafaza eden'},{ar:'الْمُقِيتُ',tr:'El-Mukît',mean:'Rızık ve güç ulaştıran'},
+  {ar:'الْحَسِيبُ',tr:'El-Hasîb',mean:'Hesaba çeken'},{ar:'الْجَلِيلُ',tr:'El-Celîl',mean:'Celal ve ululuk sahibi'},{ar:'الْكَرِيمُ',tr:'El-Kerîm',mean:'Keremi sınırsız olan'},{ar:'الرَّقِيبُ',tr:'Er-Rakîb',mean:'Her an gözetleyen'},{ar:'الْمُجِيبُ',tr:'El-Mücîb',mean:'Dualara icabet eden'},{ar:'الْوَاسِعُ',tr:'El-Vâsi’',mean:'Rahmeti her şeyi kuşatan'},{ar:'الْحَكِيمُ',tr:'El-Hakîm',mean:'Her işi hikmetle yapan'},{ar:'الْوَدُودُ',tr:'El-Vedûd',mean:'Salih kullarını seven'},{ar:'الْمَجِيدُ',tr:'El-Mecîd',mean:'Şanı yüce olan'},{ar:'الْبَاعِثُ',tr:'El-Bâis',mean:'Ölüleri dirilten'},{ar:'الشَّهِيدُ',tr:'Eş-Şehîd',mean:'Her şeye şahit olan'},{ar:'الْحَقُّ',tr:'El-Hakk',mean:'Varlığı kesin ve gerçek olan'},{ar:'الْوَكِيلُ',tr:'El-Vekîl',mean:'En güvenilir dayanak'},{ar:'الْقَوِيُّ',tr:'El-Kaviyy',mean:'Sonsuz kuvvet sahibi'},{ar:'الْمَتِينُ',tr:'El-Metîn',mean:'Sarsılmaz kudret sahibi'},{ar:'الْوَلِيُّ',tr:'El-Veliyy',mean:'Müminlerin dostu'},{ar:'الْحَمِيدُ',tr:'El-Hamîd',mean:'Övgüye layık olan'},{ar:'الْمُحْصِي',tr:'El-Muhsî',mean:'Her şeyi sayan'},{ar:'الْمُبْدِئُ',tr:'El-Mübdi’',mean:'İlk defa yaratan'},{ar:'الْمُعِيدُ',tr:'El-Mu’îd',mean:'Yeniden diriltecek olan'},
+  {ar:'الْمُحْيِي',tr:'El-Muhyî',mean:'Can veren, dirilten'},{ar:'الْمُمِيتُ',tr:'El-Mümît',mean:'Can alan'},{ar:'الْحَيُّ',tr:'El-Hayy',mean:'Ezeli ve ebedi diri'},{ar:'الْقَيُّومُ',tr:'El-Kayyûm',mean:'Her şeyi ayakta tutan'},{ar:'الْوَاجِدُ',tr:'El-Vâcid',mean:'Dilediğini bulan'},{ar:'الْمَاجِدُ',tr:'El-Mâcid',mean:'Kadr u kıymeti yüce'},{ar:'الْوَاحِدُ',tr:'El-Vâhid',mean:'Zatında tek olan'},{ar:'الْأَحَدُ',tr:'El-Ehad',mean:'Eşi benzeri olmayan tek'},{ar:'الصَّمَدُ',tr:'Es-Samed',mean:'Hiçbir şeye muhtaç olmayan'},{ar:'الْقَادِرُ',tr:'El-Kâdir',mean:'Her şeye gücü yeten'},{ar:'الْمُقْتَدِرُ',tr:'El-Muktedir',mean:'Tasarrufu tam olan'},{ar:'الْمُقَدِّمُ',tr:'El-Mukaddim',mean:'Öne alan'},{ar:'الْمُؤَخِّرُ',tr:'El-Muahhir',mean:'Geri bırakan'},{ar:'الْأَوَّلُ',tr:'El-Evvel',mean:'Başlangıcı olmayan'},{ar:'الْآخِرُ',tr:'El-Âhir',mean:'Sonu olmayan'},{ar:'الظَّاهِرُ',tr:'Ez-Zâhir',mean:'Açıkça görünen'},{ar:'الْبَاطِنُ',tr:'El-Bâtın',mean:'Zatı gizli olan'},{ar:'الْوَالِي',tr:'El-Vâlî',mean:'Kâinatı idare eden'},{ar:'الْمُتَعَالِي',tr:'El-Müteâlî',mean:'Son derece yüce'},{ar:'الْبَرُّ',tr:'El-Berr',mean:'İyiliği bol olan'},
+  {ar:'التَّوَّابُ',tr:'Et-Tevvâb',mean:'Tevbeleri kabul eden'},{ar:'الْمُنْتَقِمُ',tr:'El-Müntakim',mean:'Adaletle karşılık veren'},{ar:'الْعَفُوُّ',tr:'El-Afüvv',mean:'Günahları silip affeden'},{ar:'الرَّءُوفُ',tr:'Er-Raûf',mean:'Çok şefkatli olan'},{ar:'مَالِكُ الْمُلْكِ',tr:'Mâlikü’l-Mülk',mean:'Mülkün ebedi sahibi'},{ar:'ذُو الْجَلَالِ وَالْإِكْرَامِ',tr:'Zü’l-Celâli ve’l-İkrâm',mean:'Celal ve ikram sahibi'},{ar:'الْمُقْسِطُ',tr:'El-Muksit',mean:'Adaletle hükmeden'},{ar:'الْجَامِعُ',tr:'El-Câmi’',mean:'Bir araya toplayan'},{ar:'الْغَنِيُّ',tr:'El-Ganiyy',mean:'Gerçek zengin'},{ar:'الْمُغْنِي',tr:'El-Muğnî',mean:'Zengin kılan'},{ar:'الْمَانِعُ',tr:'El-Mâni’',mean:'Koruyan, engel olan'},{ar:'الضَّارُّ',tr:'Ed-Dârr',mean:'Hikmetle imtihan veren'},{ar:'النَّافِعُ',tr:'En-Nâfi’',mean:'Fayda veren'},{ar:'النُّورُ',tr:'En-Nûr',mean:'Nur kaynağı'},{ar:'الْهَادِي',tr:'El-Hâdî',mean:'Hidayet veren'},{ar:'الْبَدِيعُ',tr:'El-Bedî’',mean:'Eşsiz yaratan'},{ar:'الْبَاقِي',tr:'El-Bâkî',mean:'Varlığı sonsuz'},{ar:'الْوَارِثُ',tr:'El-Vâris',mean:'Son varis'},{ar:'الرَّشِيدُ',tr:'Er-Reşîd',mean:'Dosdoğru sevk eden'},{ar:'الصَّبُورُ',tr:'Es-Sabûr',mean:'Çok sabırlı olan'}
+];
+const DUA_LIST=[
+  {id:'rabbena',ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',tr:'Rabbenâ Âtinâ',mean:'Rabbimiz! Bize dünyada ve ahirette iyilik ver',ref:'Bakara, 2/201',goal:33},
+  {id:'rabbenağfirli',ar:'رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ',tr:'Rabbenağfirli',mean:'Rabbimiz! Beni, ana-babamı ve müminleri bağışla',ref:'İbrâhîm, 14/41',goal:33},
+  {id:'şerh',ar:'رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي',tr:'Rabbişrahli Sadri',mean:'Rabbim! Göğsüme genişlik ver, işimi kolaylaştır',ref:'Tâ-Hâ, 20/25-26',goal:33},
+  {id:'ilim',ar:'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا',tr:'İlm-i Nâfi Duası',mean:'Faydalı ilim ve helal rızık dilerim',ref:'İbn Mâce',goal:33},
+  {id:'afv',ar:'اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',tr:'Afv Duası',mean:'Allahım! Sen affedicisin, beni de affet',ref:'Tirmizî',goal:33},
+  {id:'hasbunallah',ar:'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',tr:'Hasbunallâh ve Ni’mel Vekîl',mean:'Allah bize yeter, O ne güzel vekildir',ref:'Âl-i İmrân, 3/173',goal:100},
+  {id:'yunus',ar:'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',tr:'Yûnus Duası',mean:'Senden başka ilah yoktur; Seni tenzih ederim',ref:'Enbiyâ, 21/87',goal:100},
+  {id:'sifa',ar:'اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ اشْفِ أَنْتَ الشَّافِي',tr:'Şifa Duası',mean:'Sıkıntıyı gider, şifa ver',ref:'Buhârî, Müslim',goal:33}
 ];
 const ITEMS=[
   {cat:'Tesbih',steps:TESBIH_STEPS,goal:33},
-  {cat:'Salavat',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',tr:'Allahümme Salli',mean:'Allahım, Efendimiz Muhammed’e salât eyle',ref:'Tesbihat & Dualar',goal:100},
-  {cat:'İstiğfar',ar:'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ',tr:'Estağfirullah el-Azîm',mean:'Azîm olan Allah’tan bağışlanma dilerim',ref:'Hadis: Ebû Dâvûd',goal:100},
+  {cat:'Salavat',salavat:true,goal:100},
+  {cat:'İstiğfar',istigfar:true,goal:100},
   {cat:'Esmâ-ül Hüsnâ',asma:true,goal:33},
-  {cat:'Dualar',ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً',tr:'Rabbenâ Âtinâ',mean:'Rabbimiz, bize dünyada ve ahirette iyilik ver',ref:'Bakara, 2/201',goal:33}
+  {cat:'Dualar',dua:true,goal:33}
 ];
 const GOALS=[33,99,100,500],CIRC=2*Math.PI*80;
-const dh={idx:0,goalIdx:0,counts:{},tesbihStep:0,tesbihRounds:0,asmaIdx:0,...load('mihrap_dhikr_v1',{})};
+const dh={idx:0,goalIdx:0,counts:{},tesbihStep:0,tesbihRounds:0,salavatIdx:0,istigfarIdx:0,asmaIdx:0,duaIdx:0,...load('mihrap_dhikr_v1',{})};
+
 function renderDhikr(){
-  const item=ITEMS[dh.idx]||ITEMS[0],isTesbih=Array.isArray(item.steps),isAsma=Boolean(item.asma);
+  const item=ITEMS[dh.idx]||ITEMS[0];
   $('dh-tabs').innerHTML=ITEMS.map((it,i)=>`<button type="button" class="dh-tab ${i===dh.idx?'active':''}" data-i="${i}">${it.cat}</button>`).join('');
-  $('dh-asma-wrap').style.display=isAsma?'block':'none';
-  if(isTesbih){
+  $('dh-salavat-wrap').style.display=item.salavat?'block':'none';
+  $('dh-istigfar-wrap').style.display=item.istigfar?'block':'none';
+  $('dh-asma-wrap').style.display=item.asma?'block':'none';
+  $('dh-dua-wrap').style.display=item.dua?'block':'none';
+
+  if(item.steps){
     const stepIdx=dh.tesbihStep||0,active=item.steps[stepIdx]||item.steps[0],count=dh.counts.Tesbih||0;
     $('dh-ar').textContent=active.ar;$('dh-tr').textContent=active.tr;$('dh-mean').textContent=active.mean;
     $('dh-ref').textContent=`${active.ref} · Tur: ${dh.tesbihRounds||0}`;
@@ -423,42 +437,59 @@ function renderDhikr(){
     $('dh-target-btn').textContent=`${stepIdx+1}/3 · 33`;
     $('dh-arc').style.strokeDashoffset=CIRC*(1-(count/33));return;
   }
-  if(isAsma){
-    const aIdx=dh.asmaIdx||0,asma=ASMA_LIST[aIdx]||ASMA_LIST[0];
-    $('dh-asma-select').innerHTML=ASMA_LIST.map((a,i)=>`<option value="${i}" ${i===aIdx?'selected':''}>${a.tr}</option>`).join('');
-    const key='asma_'+asma.tr,goal=GOALS[dh.goalIdx]??33,count=dh.counts[key]||0,inCycle=count%goal,rem=inCycle===0&&count>0?0:goal-inCycle;
-    $('dh-ar').textContent=asma.ar;$('dh-tr').textContent=asma.tr;$('dh-mean').textContent=asma.mean;
-    $('dh-ref').textContent='Esmâ-ül Hüsnâ · Niyet ve tefekkürle';
-    $('dh-count').textContent=count;$('dh-goal-txt').textContent=goal;$('dh-rem').textContent=`kalan: ${rem}`;
-    $('dh-target-btn').textContent=`Hedef: ${goal}`;
-    $('dh-arc').style.strokeDashoffset=CIRC*(1-(count===0?0:(inCycle===0?1:inCycle/goal)));return;
+
+  let rec=item,key=item.cat,goal=GOALS[dh.goalIdx]??item.goal,refText=item.ref;
+  if(item.salavat){
+    const i=dh.salavatIdx||0;rec=SALAVAT_LIST[i]||SALAVAT_LIST[0];key='salavat_'+rec.id;refText=rec.ref;
+    $('dh-salavat-select').innerHTML=SALAVAT_LIST.map((x,idx)=>`<option value="${idx}" ${idx===i?'selected':''}>${x.tr}</option>`).join('');
+  }else if(item.istigfar){
+    const i=dh.istigfarIdx||0;rec=ISTIGFAR_LIST[i]||ISTIGFAR_LIST[0];key='istigfar_'+rec.id;refText=rec.ref;
+    $('dh-istigfar-select').innerHTML=ISTIGFAR_LIST.map((x,idx)=>`<option value="${idx}" ${idx===i?'selected':''}>${x.tr}</option>`).join('');
+  }else if(item.asma){
+    const i=dh.asmaIdx||0;rec=ASMA_LIST[i]||ASMA_LIST[0];key='asma_'+rec.tr;refText=`Esmâ-ül Hüsnâ · ${i+1}/99`;
+    $('dh-asma-select').innerHTML=ASMA_LIST.map((x,idx)=>`<option value="${idx}" ${idx===i?'selected':''}>${idx+1}. ${x.tr}</option>`).join('');
+  }else if(item.dua){
+    const i=dh.duaIdx||0;rec=DUA_LIST[i]||DUA_LIST[0];key='dua_'+rec.id;refText=rec.ref;
+    $('dh-dua-select').innerHTML=DUA_LIST.map((x,idx)=>`<option value="${idx}" ${idx===i?'selected':''}>${x.tr}</option>`).join('');
   }
-  const goal=GOALS[dh.goalIdx]??item.goal,count=dh.counts[item.cat]||0,inCycle=count%goal,rem=inCycle===0&&count>0?0:goal-inCycle;
-  $('dh-ar').textContent=item.ar;$('dh-tr').textContent=item.tr;$('dh-mean').textContent=item.mean;$('dh-ref').textContent=item.ref;
+
+  const count=dh.counts[key]||0,inCycle=count%goal,rem=inCycle===0&&count>0?0:goal-inCycle;
+  $('dh-ar').textContent=rec.ar;$('dh-tr').textContent=rec.tr;$('dh-mean').textContent=rec.mean;$('dh-ref').textContent=refText;
   $('dh-count').textContent=count;$('dh-goal-txt').textContent=goal;$('dh-rem').textContent=`kalan: ${rem}`;
   $('dh-target-btn').textContent=`Hedef: ${goal}`;
   $('dh-arc').style.strokeDashoffset=CIRC*(1-(count===0?0:(inCycle===0?1:inCycle/goal)));
 }
+
+function currentKey(item){
+  if(item.salavat)return 'salavat_'+(SALAVAT_LIST[dh.salavatIdx||0]||SALAVAT_LIST[0]).id;
+  if(item.istigfar)return 'istigfar_'+(ISTIGFAR_LIST[dh.istigfarIdx||0]||ISTIGFAR_LIST[0]).id;
+  if(item.asma)return 'asma_'+(ASMA_LIST[dh.asmaIdx||0]||ASMA_LIST[0]).tr;
+  if(item.dua)return 'dua_'+(DUA_LIST[dh.duaIdx||0]||DUA_LIST[0]).id;
+  return item.cat;
+}
+
 $('dh-tabs').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;dh.idx=+b.dataset.i;save('mihrap_dhikr_v1',dh);renderDhikr()};
+$('dh-salavat-select').onchange=e=>{dh.salavatIdx=+e.target.value;save('mihrap_dhikr_v1',dh);renderDhikr()};
+$('dh-istigfar-select').onchange=e=>{dh.istigfarIdx=+e.target.value;save('mihrap_dhikr_v1',dh);renderDhikr()};
 $('dh-asma-select').onchange=e=>{dh.asmaIdx=+e.target.value;save('mihrap_dhikr_v1',dh);renderDhikr()};
+$('dh-dua-select').onchange=e=>{dh.duaIdx=+e.target.value;save('mihrap_dhikr_v1',dh);renderDhikr()};
+
 $('dh-ring-btn').onclick=()=>{
   const item=ITEMS[dh.idx];
-  if(Array.isArray(item.steps)){
+  if(item.steps){
     let step=dh.tesbihStep||0,count=(dh.counts.Tesbih||0)+1;
     if(count>=33){navigator.vibrate?.([60,40,140]);if(step<2){step+=1;count=0}else{step=0;count=0;dh.tesbihRounds=(dh.tesbihRounds||0)+1}}
     else navigator.vibrate?.(15);
     dh.tesbihStep=step;dh.counts.Tesbih=count;save('mihrap_dhikr_v1',dh);renderDhikr();return;
   }
-  const key=item.asma?'asma_'+(ASMA_LIST[dh.asmaIdx]||ASMA_LIST[0]).tr:item.cat;
-  const goal=GOALS[dh.goalIdx]??item.goal,next=(dh.counts[key]||0)+1;
+  const key=currentKey(item),goal=GOALS[dh.goalIdx]??item.goal,next=(dh.counts[key]||0)+1;
   dh.counts[key]=next;save('mihrap_dhikr_v1',dh);renderDhikr();navigator.vibrate?.(next%goal===0?200:15);
 };
-$('dh-target-btn').onclick=()=>{if(Array.isArray(ITEMS[dh.idx]?.steps))return;dh.goalIdx=(dh.goalIdx+1)%GOALS.length;save('mihrap_dhikr_v1',dh);renderDhikr()};
+$('dh-target-btn').onclick=()=>{if(ITEMS[dh.idx]?.steps)return;dh.goalIdx=(dh.goalIdx+1)%GOALS.length;save('mihrap_dhikr_v1',dh);renderDhikr()};
 $('dh-reset').onclick=()=>{
   const item=ITEMS[dh.idx];
-  if(Array.isArray(item.steps)){dh.tesbihStep=0;dh.counts.Tesbih=0}
-  else if(item.asma){dh.counts['asma_'+(ASMA_LIST[dh.asmaIdx]||ASMA_LIST[0]).tr]=0}
-  else dh.counts[item.cat]=0;
+  if(item.steps){dh.tesbihStep=0;dh.counts.Tesbih=0}
+  else dh.counts[currentKey(item)]=0;
   save('mihrap_dhikr_v1',dh);renderDhikr();
 };
 $('dh-prev').onclick=()=>{dh.idx=(dh.idx-1+ITEMS.length)%ITEMS.length;save('mihrap_dhikr_v1',dh);renderDhikr()};
@@ -478,9 +509,7 @@ const BISMILLA_AR='بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَ
 const qAudio=$('q-audio');
 let qAyahs=[],qIdx=0,qPlaying=false;
 
-function fillSurahSelect(){
-  $('q-surah-select').innerHTML=SURAHS.map((n,i)=>`<option value="${i+1}" ${i+1===qState.surah?'selected':''}>${i+1}. ${n}</option>`).join('');
-}
+function fillSurahSelect(){$('q-surah-select').innerHTML=SURAHS.map((n,i)=>`<option value="${i+1}" ${i+1===qState.surah?'selected':''}>${i+1}. ${n}</option>`).join('')}
 function updateChips(){
   document.querySelectorAll('#q-chips .q-chip[data-s]').forEach(b=>b.classList.toggle('active',+b.dataset.s===qState.surah));
   const doneCount=Object.values(qState.done||{}).filter(Boolean).length;
@@ -493,39 +522,29 @@ function updateChips(){
 }
 function stripLeadBismillah(text,surahNum){
   if(surahNum===1||surahNum===9||!text)return text;
-  const clean=text.replace(/^بِسْمِ اللَّهِ الرَّحْمَ[ٰا]نِ الرَّحِيمِ\s*/u,'').trim();
-  return clean||text;
+  return text.replace(/^بِسْمِ اللَّهِ الرَّحْمَ[ٰا]نِ الرَّحِيمِ\s*/u,'').trim()||text;
 }
 function highlightAyah(index){
   document.querySelectorAll('#q-sheet .q-ayah.reading').forEach(el=>el.classList.remove('reading'));
   const ay=qAyahs[index];if(!ay)return;
   const el=document.getElementById(`ayah-${ay.n}`);if(!el)return;
-  el.classList.add('reading');
-  el.scrollIntoView({behavior:'smooth',block:'center'});
+  el.classList.add('reading');el.scrollIntoView({behavior:'smooth',block:'center'});
 }
-function stopQuranAudio(){
-  qPlaying=false;qAudio.pause();$('q-audio-btn').textContent='▶';
-  document.querySelectorAll('#q-sheet .q-ayah.reading').forEach(el=>el.classList.remove('reading'));
-}
+function stopQuranAudio(){qPlaying=false;qAudio.pause();$('q-audio-btn').textContent='▶';document.querySelectorAll('#q-sheet .q-ayah.reading').forEach(el=>el.classList.remove('reading'))}
 function playAyahAt(index){
   if(!qAyahs.length)return;
   qIdx=Math.max(0,Math.min(index,qAyahs.length-1));
-  const ay=qAyahs[qIdx];
-  highlightAyah(qIdx);
+  const ay=qAyahs[qIdx];highlightAyah(qIdx);
   if(!ay.audio){stopQuranAudio();return}
   qAudio.src=ay.audio;qAudio.playbackRate=qState.speed;qPlaying=true;$('q-audio-btn').textContent='❚❚';
   qAudio.play().catch(()=>{$('q-meta').textContent='Ses açılamadı';stopQuranAudio()});
 }
 async function loadSurah(num){
   stopQuranAudio();
-  qState.surah=Math.min(114,Math.max(1,num));
-  save('mihrap_quran_v1',qState);
+  qState.surah=Math.min(114,Math.max(1,num));save('mihrap_quran_v1',qState);
   fillSurahSelect();updateChips();
-  $('q-title').textContent=SURAHS[qState.surah-1];
-  $('q-meta').textContent=`Sure ${qState.surah} / 114`;
-
-  const cacheKey='mihrap_q_cache_v3_'+qState.surah;
-  let data=load(cacheKey,null);
+  $('q-title').textContent=SURAHS[qState.surah-1];$('q-meta').textContent=`Sure ${qState.surah} / 114`;
+  const cacheKey='mihrap_q_cache_v3_'+qState.surah;let data=load(cacheKey,null);
   if(!data){
     $('q-sheet').innerHTML='<small>Sure yükleniyor...</small>';
     try{
@@ -536,49 +555,19 @@ async function loadSurah(num){
         fetch(`https://api.alquran.cloud/v1/surah/${qState.surah}/ar.alafasy`)
       ]);
       const [arJson,litJson,trJson,audJson]=await Promise.all([arRes.json(),litRes.json(),trRes.json(),audRes.json()]);
-      data=(arJson.data?.ayahs||[]).map((ay,i)=>({
-        n:ay.numberInSurah,
-        ar:stripLeadBismillah(ay.text,qState.surah),
-        lit:litJson.data?.ayahs?.[i]?.text||'',
-        tr:trJson.data?.ayahs?.[i]?.text||'',
-        audio:audJson.data?.ayahs?.[i]?.audio||''
-      }));
+      data=(arJson.data?.ayahs||[]).map((ay,i)=>({n:ay.numberInSurah,ar:stripLeadBismillah(ay.text,qState.surah),lit:litJson.data?.ayahs?.[i]?.text||'',tr:trJson.data?.ayahs?.[i]?.text||'',audio:audJson.data?.ayahs?.[i]?.audio||''}));
       save(cacheKey,data);
-    }catch{
-      $('q-sheet').innerHTML='<small>Bağlantı kurulamadı. Önbellekte kayıtlı sure yoksa interneti kontrol edin.</small>';
-      return;
-    }
+    }catch{$('q-sheet').innerHTML='<small>Bağlantı kurulamadı.</small>';return}
   }
   renderAyahs(data);
 }
 function renderAyahs(ayahs){
   qAyahs=ayahs;qIdx=0;
-  const showBasmala=qState.surah!==9;
-  const basmalaHtml=showBasmala?`
-    <div class="q-basmala">
-      <div class="ar">${BISMILLA_AR}</div>
-      ${qState.showLit?'<div class="lit">Bismillâhirrahmânirrahîm</div>':''}
-      ${qState.showMeal?'<div class="mean">Rahmân ve Rahîm olan Allah’ın adıyla</div>':''}
-    </div>`:'';
-  $('q-sheet').innerHTML=basmalaHtml+ayahs.map(a=>`
-    <div class="q-ayah" id="ayah-${a.n}">
-      <div class="q-ar">${a.ar}<span class="q-badge">${a.n}</span></div>
-      ${qState.showLit&&a.lit?`<div class="q-tr-lit">${a.n}. ${a.lit}</div>`:''}
-      ${qState.showMeal&&a.tr?`<div class="q-tr">${a.n}. ${a.tr}</div>`:''}
-    </div>
-  `).join('');
+  const basmala=qState.surah!==9?`<div class="q-basmala"><div class="ar">${BISMILLA_AR}</div>${qState.showLit?'<div class="lit">Bismillâhirrahmânirrahîm</div>':''}${qState.showMeal?'<div class="mean">Rahmân ve Rahîm olan Allah’ın adıyla</div>':''}</div>`:'';
+  $('q-sheet').innerHTML=basmala+ayahs.map(a=>`<div class="q-ayah" id="ayah-${a.n}"><div class="q-ar">${a.ar}<span class="q-badge">${a.n}</span></div>${qState.showLit&&a.lit?`<div class="q-tr-lit">${a.n}. ${a.lit}</div>`:''}${qState.showMeal&&a.tr?`<div class="q-tr">${a.n}. ${a.tr}</div>`:''}</div>`).join('');
 }
-qAudio.onended=()=>{
-  if(!qPlaying)return;
-  if(qIdx+1<qAyahs.length)playAyahAt(qIdx+1);
-  else if(qState.loop)playAyahAt(0);
-  else stopQuranAudio();
-};
-$('q-sheet').onclick=e=>{
-  const card=e.target.closest('.q-ayah');if(!card)return;
-  const n=+card.id.replace('ayah-',''),idx=qAyahs.findIndex(x=>x.n===n);
-  if(idx>=0)playAyahAt(idx);
-};
+qAudio.onended=()=>{if(!qPlaying)return;if(qIdx+1<qAyahs.length)playAyahAt(qIdx+1);else if(qState.loop)playAyahAt(0);else stopQuranAudio()};
+$('q-sheet').onclick=e=>{const c=e.target.closest('.q-ayah');if(!c)return;const idx=qAyahs.findIndex(x=>x.n===+c.id.replace('ayah-',''));if(idx>=0)playAyahAt(idx)};
 $('open-quran').onclick=()=>{$('quran-screen').classList.add('open');loadSurah(qState.surah)};
 $('close-quran').onclick=()=>{stopQuranAudio();$('quran-screen').classList.remove('open');updateChips()};
 $('q-surah-select').onchange=e=>loadSurah(+e.target.value);
@@ -590,15 +579,30 @@ $('q-mark-done').onclick=()=>{qState.done[qState.surah]=!qState.done[qState.sura
 $('q-lit-toggle').onclick=()=>{qState.showLit=!qState.showLit;save('mihrap_quran_v1',qState);loadSurah(qState.surah)};
 $('q-meal-toggle').onclick=()=>{qState.showMeal=!qState.showMeal;save('mihrap_quran_v1',qState);loadSurah(qState.surah)};
 $('q-bookmark').onclick=()=>{qState.bookmark={s:qState.surah,a:(qAyahs[qIdx]?.n)||1};save('mihrap_quran_v1',qState);updateChips();$('q-meta').textContent=`Yer imi: ${qState.bookmark.s}:${qState.bookmark.a}`};
-$('q-loop').onclick=()=>{qState.loop=!qState.loop;qAudio.loop=false;save('mihrap_quran_v1',qState);updateChips()};
+$('q-loop').onclick=()=>{qState.loop=!qState.loop;save('mihrap_quran_v1',qState);updateChips()};
 $('q-speed').onclick=()=>{const s=[1,1.25,1.5,0.8];qState.speed=s[(s.indexOf(qState.speed)+1)%s.length];qAudio.playbackRate=qState.speed;save('mihrap_quran_v1',qState);updateChips()};
 $('q-audio-btn').onclick=()=>{if(qPlaying)stopQuranAudio();else playAyahAt(qIdx)};
 
+const DICTIONARY=[
+  {cat:'Selamlaşma',ar:'السَّلَامُ عَلَيْكُمْ',tr:'Esselâmü aleyküm',mean:'Selam üzerinize olsun'},
+  {cat:'Selamlaşma',ar:'شُكْرًا جَزِيلًا',tr:'Şükran cezîlen',mean:'Çok teşekkür ederim'},
+  {cat:'Selamlaşma',ar:'مِنْ فَضْلِكَ',tr:'Min fadlik',mean:'Lütfen / Rica ederim'},
+  {cat:'Konaklama',ar:'أَيْنَ الْفُنْدُقُ؟',tr:'Eyne’l-funduk?',mean:'Otel nerede?'},
+  {cat:'Konaklama',ar:'أُرِيدُ غُرْفَةً',tr:'Urîdü ğurfeten',mean:'Bir oda istiyorum'},
+  {cat:'Alışveriş',ar:'بِكَمْ هَٰذَا؟',tr:'Bikem hâzâ?',mean:'Bu ne kadar?'},
+  {cat:'Alışveriş',ar:'غَالٍ قَلِيلًا',tr:'Ğâlin kalîlen',mean:'Biraz pahalı'},
+  {cat:'Ulaşım',ar:'إِلَى الْحَرَمِ',tr:'İle’l-Harem',mean:'Harem’e doğru'},
+  {cat:'Ulaşım',ar:'تَوَقَّفْ هُنَا',tr:'Tevekkaf hünâ',mean:'Burada durun'},
+  {cat:'Sağlık',ar:'أَيْنَ الصَّيْدَلِيَّةُ؟',tr:'Eyne’s-saydeliyye?',mean:'Eczane nerede?'},
+  {cat:'Sağlık',ar:'أَحْتَاجُ طَبِيبًا',tr:'Ahtâcu tabîben',mean:'Doktora ihtiyacım var'},
+  {cat:'İbadet',ar:'أَيْنَ الْمِيقَاتُ؟',tr:'Eyne’l-mîkât?',mean:'Mikat sınırı nerede?'},
+  {cat:'İbadet',ar:'أَيْنَ الْمَوْضِئُ؟',tr:'Eyne’l-mevdi’?',mean:'Abdesthane nerede?'}
+];
 const UMRE_MODULES=[
-  {id:'seyahat',ico:'✈',title:'Seyahat Rehberi',sub:'Sınır geçişleri & prosedür',html:'<p style="margin:0">Pasaport, vize/Nusuk kayıtları ve otel belgelerini çevrimdışı da açılabilir şekilde saklayın.</p>'},
+  {id:'seyahat',ico:'✈',title:'Seyahat Rehberi',sub:'Sınır geçişleri & prosedür',html:'<p style="margin:0">Pasaport, vize/Nusuk kayıtları ve otel belgelerini çevrimdışı da saklayın.</p>'},
   {id:'rota',ico:'🧭',title:'Rota Simülasyonu',sub:'Adım adım Beytullah’a',html:'<p style="margin:0">Havalimanı → Otel → İhram/Abdest → Harem kapı seçimi → Tavaf → Sa’y.</p>'},
   {id:'ibadet',ico:'☾',title:'Umre İbadeti',sub:'Adım adım umre & dualar',html:'<ol style="margin:0;padding-left:18px;display:grid;gap:6px"><li>Mikat öncesi temizlik, niyet ve telbiye.</li><li>Tavaf (7 şavt).</li><li>Sa’y (Safa–Merve 7 gidiş-geliş).</li><li>Tıraş/kısaltma ile çıkış.</li></ol>'},
-  {id:'mikat',ico:'📍',title:'Mikat Mahalleri',sub:'İhram sınırları',html:'<p style="margin:0">Hava yoluyla gelenler uçak anonsundaki sınırda niyet eder; bölgeye göre Cuhfe, Zülhuleyfe veya Karnü’l-Menâzil esas alınır.</p>'},
+  {id:'mikat',ico:'📍',title:'Mikat Mahalleri',sub:'İhram sınırları',html:'<p style="margin:0">Uçak anonsundaki sınırda niyet edilir; bölgeye göre Cuhfe, Zülhuleyfe veya Karnü’l-Menâzil esas alınır.</p>'},
   {id:'otel',ico:'🏨',title:'Otel & Restoran',sub:'Önerilen mekânlar',html:'<p style="margin:0">Harem’e yürüme mesafesi ve asansör yoğunluğunu gözetin.</p>'},
   {id:'gezilecek',ico:'📷',title:'Gezilecek Yerler',sub:'Mekke & Medine',html:'<p style="margin:0">Mekke: Sevr, Nur Dağı. Medine: Mescid-i Nebevî, Ravza, Kuba, Uhud.</p>'},
   {id:'karavan',ico:'🚐',title:'Karavanla Umre',sub:'Saha deneyimleri',html:'<p style="margin:0">Park kuralları, su/atık noktaları ve gölgelendirme planı yapın.</p>'},
@@ -606,13 +610,12 @@ const UMRE_MODULES=[
   {id:'hazirlik',ico:'✓',title:'Hazırlık Listesi',sub:'Evrak, ihram, çanta',interactive:'checklist'},
   {id:'maliyet',ico:'🧮',title:'Maliyet Hesapla',sub:'Tahmini gider',interactive:'cost'},
   {id:'acil',ico:'☎',title:'Acil Numaralar',sub:'Resmî & irtibat',html:'<p style="margin:0">Acil: <b>999 / 911</b> · Sağlık: <b>997</b> · Tur ve konsolosluk numaralarını not edin.</p>'},
-  {id:'sozluk',ico:'文',title:'Acil Sözlük',sub:'Arapça & İngilizce',html:'<ul style="margin:0;padding-left:18px;display:grid;gap:5px"><li><b>Eyne’l-funduk?</b> — Otel nerede?</li><li><b>Bikem hâzâ?</b> — Bu ne kadar?</li><li><b>Saydeliyye</b> — Eczane</li></ul>'}
+  {id:'sozluk',ico:'文',title:'Acil Sözlük',sub:'Genişletilmiş Arapça',interactive:'dict'}
 ];
 const CHECK_ITEMS=['Pasaport & vize çıktısı','İhram örtüsü / rahat kıyafet','Kokusuz sabun & krem','Şarj kablosu & powerbank','Kişisel ilaçlar & bant'];
-function renderUmreGrid(){
-  $('umre-grid').innerHTML=UMRE_MODULES.map(m=>`<button type="button" class="umre-tile" data-id="${m.id}"><span class="umre-ico">${m.ico}</span><span style="min-width:0"><b>${m.title}</b><small>${m.sub}</small></span><span class="umre-chevron">›</span></button>`).join('');
-}
-function openUmreDetail(id){
+
+function renderUmreGrid(){$('umre-grid').innerHTML=UMRE_MODULES.map(m=>`<button type="button" class="umre-tile" data-id="${m.id}"><span class="umre-ico">${m.ico}</span><span style="min-width:0"><b>${m.title}</b><small>${m.sub}</small></span><span class="umre-chevron">›</span></button>`).join('')}
+function openUmreDetail(id,dictFilter='Tümü'){
   const m=UMRE_MODULES.find(x=>x.id===id);if(!m)return;
   $('umre-detail-title').textContent=m.title;
   const st=load('mihrap_umre_v1',{});
@@ -625,6 +628,11 @@ function openUmreDetail(id){
     $('umre-detail-body').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:12px">Gün<input id="c-days" type="number" min="1" value="${c.days}" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></label><label style="font-size:12px">SAR → TRY<input id="c-rate" type="number" step="0.1" value="${c.rate}" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></label><label style="font-size:12px">Otel/Gün (SAR)<input id="c-hotel" type="number" value="${c.hotel}" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></label><label style="font-size:12px">Yemek/Gün<input id="c-food" type="number" value="${c.food}" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></label></div><div id="c-out" style="margin-top:10px;font-weight:700"></div>`;
     const calc=()=>{const d=+$('c-days').value||0,h=+$('c-hotel').value||0,f=+$('c-food').value||0,r=+$('c-rate').value||0,sar=d*(h+f);save('mihrap_umre_v1',{...load('mihrap_umre_v1',{}),cost:{days:d,hotel:h,food:f,rate:r}});$('c-out').textContent=`Tahmini: ${sar.toLocaleString('tr-TR')} SAR ≈ ${Math.round(sar*r).toLocaleString('tr-TR')} TL`};
     $('umre-detail-body').querySelectorAll('input').forEach(inp=>inp.oninput=calc);calc();
+  }else if(m.interactive==='dict'){
+    const cats=['Tümü','Selamlaşma','Konaklama','Alışveriş','Ulaşım','Sağlık','İbadet'];
+    const rows=DICTIONARY.filter(x=>dictFilter==='Tümü'||x.cat===dictFilter);
+    $('umre-detail-body').innerHTML=`<div class="q-chips" style="margin-bottom:10px">${cats.map(c=>`<button type="button" class="q-chip ${c===dictFilter?'active':''}" data-cat="${c}">${c}</button>`).join('')}</div>`+rows.map(r=>`<div class="dict-row"><div class="row"><b style="font-size:13px">${r.tr}</b><small style="font-size:11px">${r.cat}</small></div><div style="font-family:'Amiri',serif;font-size:20px;text-align:right;direction:rtl">${r.ar}</div><small>${r.mean}</small></div>`).join('');
+    $('umre-detail-body').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>openUmreDetail(id,b.dataset.cat));
   }else{$('umre-detail-body').innerHTML=m.html}
   $('umre-detail').style.display='block';
 }
