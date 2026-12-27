@@ -1,113 +1,351 @@
-<section class="card" id="dhikr-app" style="padding:0;overflow:hidden">
-  <div style="padding:14px 16px 10px;border-bottom:1px solid var(--line)">
-    <div class="row" style="margin-bottom:10px">
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#113A32">
+<link rel="manifest" href="manifest.json">
+<title>Mihrap</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1EA;--surface:#FFFFFF;--ink:#13221F;--muted:#5C6B66;--emerald:#113A32;--emerald-2:#1C5247;--gold:#C5964C;--line:#E2DDD2;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0C1A17;--surface:#132722;--ink:#EEEAE0;--muted:#9DB0A9;--line:#24403A}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:clip;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+main{width:100%;max-width:460px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));display:grid;gap:14px;overflow-x:clip}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1,h2{font-family:'Cormorant Garamond',serif;margin:0;line-height:1.2}
+h1{font-size:30px}h2{font-size:22px}
+select,button,.btn{font:600 13px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:999px;padding:9px 13px;background:var(--surface);color:var(--ink);text-decoration:none;cursor:pointer}
+.hero{background:linear-gradient(160deg,var(--emerald),var(--emerald-2));color:#F7F5F0;border-radius:140px 140px 20px 20px;padding:34px 20px 20px;text-align:center}
+#cd{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.08}
+.bar{height:5px;background:rgba(255,255,255,.18);border-radius:9px;margin-top:10px;overflow:hidden}
+#bar{display:block;height:100%;width:0;background:var(--gold);border-radius:9px}
+ul{list-style:none;margin:0;padding:0}
+.card,ul{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.card{padding:16px}
+li{display:flex;justify-content:space-between;padding:11px 18px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+li:first-child{border:0}
+li.on{background:var(--gold);color:#13221F;font-weight:700}
+li.on:first-child{border-radius:17px 17px 0 0}li.on:last-child{border-radius:0 0 17px 17px}
+small,p{color:var(--muted)}p{margin:8px 0 0}
+textarea{width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif;resize:vertical}
+.dh-tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.dh-tabs::-webkit-scrollbar{display:none}
+.dh-tab{flex:0 0 auto;padding:7px 12px;font-size:12px;white-space:nowrap}
+.dh-tab.active{background:#113A32;color:#F7F5F0;border-color:#113A32}
+.dh-box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.dh-pill{display:inline-block;background:#113A32;color:#F7F5F0;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin-top:6px}
+.dh-ring-wrap{display:grid;place-items:center;padding:4px 0}
+.dh-ring-btn{position:relative;width:184px;height:184px;border:0;padding:0;background:transparent;border-radius:50%;display:grid;place-items:center}
+.dh-ring-btn svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dh-core{position:relative;z-index:1;width:152px;height:152px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#1d5c50,#113A32);color:#F7F5F0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.ug-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ug-btn{border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.ug-btn.active{border-color:#113A32;box-shadow:inset 0 0 0 1px #113A32}
+.ug-panel{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:14px}
+.compass-dial{width:76px;height:76px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:28px;flex-shrink:0;transition:transform .15s linear}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Mihrap</h1>
+    <select id="city" aria-label="Şehir"></select>
+  </header>
+
+  <section class="hero">
+    <div id="next">Resmî tabloyu ekleyin</div>
+    <div id="cd">--:--:--</div>
+    <div id="date"></div>
+    <div class="bar"><span id="bar"></span></div>
+  </section>
+
+  <ul id="list" aria-label="Namaz vakitleri"></ul>
+  <small id="status" role="status"></small>
+
+  <section class="card">
+    <b>Diyanet tablosu ekle</b>
+    <p><a href="https://namazvakitleri.diyanet.gov.tr" target="_blank" rel="noopener">Diyanet sitesinde</a> ilçenizi açın, aylık tabloyu kopyalayıp buraya yapıştırın.</p>
+    <textarea id="paste" rows="4" aria-label="Diyanet tablosu"></textarea>
+    <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
+      <button id="add" type="button">Tabloyu kaydet</button>
+      <small id="msg" role="status"></small>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <b>Kıble</b>
+      <div class="row" style="gap:6px">
+        <button id="compass-btn" type="button">Pusula</button>
+        <button id="gps" type="button">Konumumu kullan</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px;justify-content:flex-start;gap:14px">
+      <div id="compass" class="compass-dial">➤</div>
+      <div style="min-width:0">
+        <b id="qibla"></b><br>
+        <small id="compass-status">Pusula için butona dokunun</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="padding:0;overflow:hidden">
+    <div class="row" style="padding:14px 16px 6px">
       <b>Zikirmatik</b>
       <div class="row" style="gap:6px">
         <button type="button" id="dh-target-btn" style="padding:6px 11px;font-size:12px">Hedef: 33</button>
         <button type="button" id="dh-reset" style="padding:6px 11px;font-size:12px">Sıfırla</button>
       </div>
     </div>
-    <div id="dh-tabs" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none"></div>
-  </div>
-
-  <div style="padding:14px 16px 18px;display:grid;gap:14px">
-    <div style="background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center">
-      <div id="dh-ar" dir="rtl" style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;line-height:1.4">سُبْحَانَ اللَّهِ</div>
-      <div style="margin-top:6px"><span id="dh-tr" style="display:inline-block;background:var(--emerald);color:#F7F5F0;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px">Sübhanallah</span></div>
-      <div id="dh-mean" style="margin-top:8px;font-size:13px;color:var(--ink)">Allah'ı tüm noksanlıklardan tenzih ederim</div>
-      <small id="dh-ref" style="display:block;margin-top:4px;font-size:11px">Hadis: Sahih Müslim</small>
+    <div id="dh-tabs" class="dh-tabs"></div>
+    <div style="padding:14px 16px 18px;display:grid;gap:14px">
+      <div class="dh-box">
+        <div id="dh-ar" dir="rtl" style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;line-height:1.4">سُبْحَانَ اللَّهِ</div>
+        <div class="dh-pill" id="dh-tr">Sübhanallah</div>
+        <div id="dh-mean" style="margin-top:8px;font-size:13px">Allah'ı tüm noksanlıklardan tenzih ederim</div>
+        <small id="dh-ref" style="display:block;margin-top:4px;font-size:11px">Hadis: Sahih Müslim</small>
+      </div>
+      <div class="dh-ring-wrap">
+        <button type="button" id="dh-ring-btn" class="dh-ring-btn" aria-label="Zikir sayacını artır">
+          <svg viewBox="0 0 184 184">
+            <circle cx="92" cy="92" r="80" fill="none" stroke="var(--line)" stroke-width="10"/>
+            <circle id="dh-arc" cx="92" cy="92" r="80" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="502.65" style="transition:stroke-dashoffset .18s ease"/>
+          </svg>
+          <span class="dh-core">
+            <span id="dh-count" style="font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums">0</span>
+            <span id="dh-goal-txt" style="font-size:13px;font-weight:600;color:var(--gold)">33</span>
+            <span id="dh-rem" style="font-size:11px;opacity:.85">kalan: 33</span>
+          </span>
+        </button>
+      </div>
+      <div class="row" style="gap:8px">
+        <button type="button" id="dh-prev" style="flex:1">← Önceki</button>
+        <button type="button" id="dh-next" style="flex:1">Sonraki →</button>
+      </div>
     </div>
+  </section>
 
-    <div style="display:grid;place-items:center;padding:4px 0">
-      <button type="button" id="dh-ring-btn" aria-label="Zikir sayacını artır" style="position:relative;width:184px;height:184px;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer;display:grid;place-items:center">
-        <svg viewBox="0 0 184 184" style="position:inset:0;width:100%;height:100%;transform:rotate(-90deg)">
-          <circle cx="92" cy="92" r="80" fill="none" stroke="var(--line)" stroke-width="10"/>
-          <circle id="dh-arc" cx="92" cy="92" r="80" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="502.65" style="transition:stroke-dashoffset .18s ease"/>
-        </svg>
-        <span style="position:relative;width:152px;height:152px;border-radius:50%;background:radial-gradient(circle at 35% 25%, #1d5c50, var(--emerald));color:#F7F5F0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 10px 24px rgba(0,0,0,.22)">
-          <span id="dh-count" style="font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums">0</span>
-          <span id="dh-goal-txt" style="font-size:13px;font-weight:600;color:var(--gold)">33</span>
-          <span id="dh-rem" style="font-size:11px;opacity:.82">kalan: 33</span>
-        </span>
-      </button>
-    </div>
+  <section class="card">
+    <b>Kaza takibi</b>
+    <div id="kaza"></div>
+  </section>
 
-    <div class="row" style="gap:8px">
-      <button type="button" id="dh-prev" style="flex:1;padding:9px 12px;font-size:13px">← Önceki</button>
-      <button type="button" id="dh-next" style="flex:1;padding:9px 12px;font-size:13px">Sonraki →</button>
+  <section class="card row">
+    <div>
+      <b>Ezan Sesi</b><br>
+      <small id="ezan-status">Segah kaydı (./ezan.mp3)</small>
     </div>
-  </div>
-</section>
+    <div class="row" style="gap:6px">
+      <button id="ezan-play" type="button">Dinle</button>
+      <button id="ezan-stop" type="button">Durdur</button>
+    </div>
+    <audio id="ezan-audio" preload="none" src="./ezan.mp3"></audio>
+  </section>
+
+  <section class="card row">
+    <b>Diyanet Radyo</b>
+    <a class="btn" href="https://www.diyanetradyo.com" target="_blank" rel="noopener">Siteyi aç</a>
+  </section>
+
+  <section class="card">
+    <div class="row" style="margin-bottom:10px">
+      <div>
+        <h2 style="font-size:24px">Umre Rehberi</h2>
+        <small>İbadet, hazırlık, mikat ve pratik notlar</small>
+      </div>
+      <span style="font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg)">10 Modül</span>
+    </div>
+    <div id="ug-grid" class="ug-grid"></div>
+    <div id="ug-panel" class="ug-panel" style="display:none">
+      <div class="row" style="margin-bottom:8px">
+        <b id="ug-title" style="font-size:15px"></b>
+        <button type="button" id="ug-close" style="padding:4px 10px;font-size:12px">Kapat</button>
+      </div>
+      <div id="ug-body" style="font-size:13.5px;line-height:1.55"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>İbadette Samimiyet ve Kul Hakkı</h2>
+    <p>Cuma, birlik ve beraberliğimizin nişanesidir. Vakitlerde huşuyu, sözde doğruluğu ve komşulukta hakkı gözeten bir gün olsun.</p>
+    <small>Örnek metin, resmî hutbe değildir.</small>
+  </section>
+</main>
 
 <script>
-(() => {
-  const ITEMS = [
-    { cat:'Tesbih', ar:'سُبْحَانَ اللَّهِ', tr:'Sübhanallah', mean:"Allah'ı tüm noksanlıklardan tenzih ederim", ref:'Hadis: Sahih Müslim', goal:33 },
-    { cat:'Salavat', ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', tr:'Allahümme Salli', mean:'Allahım, Efendimiz Muhammed’e salât eyle', ref:'Tesbihat & Dualar', goal:100 },
-    { cat:'İstiğfar', ar:'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ', tr:'Estağfirullah el-Azîm', mean:'Azîm olan Allah’tan bağışlanma dilerim', ref:'Hadis: Ebû Dâvûd', goal:100 },
-    { cat:'Esmâ-ül Hüsnâ', ar:'يَا حَيُّ يَا قَيُّومُ', tr:'Yâ Hayy Yâ Kayyûm', mean:'Ezeli ve ebedi diri olan, her şeyi ayakta tutan', ref:'Esmâ-ül Hüsnâ', goal:99 },
-    { cat:'Dualar', ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً', tr:'Rabbenâ Âtinâ', mean:'Rabbimiz, bize dünyada ve ahirette iyilik ver', ref:'Bakara, 2/201', goal:33 }
-  ];
-  const GOALS = [33, 99, 100, 500];
-  const CIRC = 2 * Math.PI * 80;
-  const storeKey = 'mihrap_dhikr_v1';
-  const state = (() => {
-    try { return { idx:0, goalIdx:0, counts:{}, ...JSON.parse(localStorage.getItem(storeKey) || '{}') }; }
-    catch { return { idx:0, goalIdx:0, counts:{} }; }
-  })();
-  const saveState = () => { try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch {} };
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const cities={'İstanbul':[41.0082,28.9784],'Ankara':[39.9334,32.8597],'İzmir':[38.4237,27.1428],'Bursa':[40.1885,29.061],'Antalya':[36.8969,30.7133],'Adana':[37,35.3213],'Konya':[37.8746,32.4932],'Gaziantep':[37.0662,37.3833],'Kayseri':[38.7312,35.4787],'Trabzon':[41.0027,39.7168],'Diyarbakır':[37.9144,40.2306],'Erzurum':[39.9043,41.2679]};
+const names=['İmsak','Güneş','Öğle','İkindi','Akşam','Yatsı'];
+let place=load('place',{n:'İstanbul',c:cities['İstanbul']}),days=[];
 
-  const $q = id => document.getElementById(id);
-  const render = () => {
-    const item = ITEMS[state.idx] || ITEMS[0];
-    const goal = GOALS[state.goalIdx] ?? item.goal;
-    const count = state.counts[item.cat] || 0;
-    const inCycle = count % goal;
-    const rem = inCycle === 0 && count > 0 ? 0 : goal - inCycle;
+const ay=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'];
+const iso=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+function parse(text){
+  const out={};
+  for(const line of text.split('\n')){
+    let m=line.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/),date;
+    if(m)date=iso(m[3],+m[2],m[1]);
+    else{
+      m=line.match(/(\d{1,2})\s+(\p{L}+)\s+(\d{4})/u);
+      if(!m)continue;
+      const k=ay.indexOf(m[2].toLocaleLowerCase('tr-TR')); if(k<0)continue;
+      date=iso(m[3],k+1,m[1]);
+    }
+    if(!date)continue;
+    const end=line.slice(m.index+m[0].length);
+    const t=end.match(/\b([01]\d|2[0-3]):[0-5]\d\b/g);
+    if(t&&t.length===6&&t.every((v,i)=>!i||v>t[i-1]))out[date]=t;
+  }
+  return out;
+}
+const tables=load('diyanet',{});
+function refresh(){
+  days=Object.entries(tables[place.n]||{}).sort().map(([d,t])=>({d,t}));
+  $('list').innerHTML='';$('cd').textContent='--:--:--';$('date').textContent='';$('bar').style.width=0;
+  $('next').textContent='Resmî tabloyu ekleyin';
+  $('status').textContent=days.length?`Kaynak: eklediğiniz Diyanet tablosu (${place.n}), son gün ${days.at(-1).d.split('-').reverse().join('.')}.`:`${place.n} için henüz tablo yok.`;
+  tick();
+}
+function tick(){
+  if(!days.length)return;
+  const now=Date.now(),today=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'});
+  const flat=days.flatMap(d=>d.t.map((v,j)=>({at:Date.parse(`${d.d}T${v}:00+03:00`),d:d.d,j})));
+  const n=flat.findIndex(v=>v.at>now),next=flat[n],prev=flat[n-1];
+  if(!next||next.at-now>864e5){$('next').textContent='Tablo güncel değil, yenisini ekleyin';$('cd').textContent='--:--:--';$('list').innerHTML='';$('bar').style.width=0;return}
+  const refDay=days.find(d=>d.d===next.d)||days.find(d=>d.d===today);
+  if(!refDay)return;
+  const s=Math.ceil((next.at-now)/1000);
+  $('next').textContent=`${names[next.j]} vaktine kalan`;
+  $('cd').textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
+  $('bar').style.width=prev&&next.at-prev.at<864e5?(now-prev.at)/(next.at-prev.at)*100+'%':0;
+  $('date').textContent=new Date().toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'long',year:'numeric',weekday:'long'});
+  $('list').innerHTML=names.map((name,j)=>`<li class="${prev&&prev.d===refDay.d&&prev.j===j?'on':''}"><span>${name}</span><span>${refDay.t[j]}</span></li>`).join('');
+}
+$('add').onclick=()=>{
+  const got=parse($('paste').value),n=Object.keys(got).length;
+  if(!n){$('msg').textContent='Geçerli satır bulunamadı.';return}
+  tables[place.n]={...tables[place.n],...got};save('diyanet',tables);$('paste').value='';$('msg').textContent=`${n} gün eklendi.`;refresh();
+};
 
-    $q('dh-tabs').innerHTML = ITEMS.map((it, i) => `
-      <button type="button" data-i="${i}" style="padding:7px 12px;font-size:12px;white-space:nowrap;border-color:${i===state.idx?'var(--emerald)':'var(--line)'};background:${i===state.idx?'var(--emerald)':'var(--surface)'};color:${i===state.idx?'#F7F5F0':'var(--ink)'}">${it.cat}</button>
-    `).join('');
+let qiblaDeg=152,heading=null;
+function renderCompass(){
+  const el=$('compass');if(!el)return;
+  if(heading===null){el.style.transform=`rotate(${qiblaDeg-90}deg)`;return}
+  const diff=(qiblaDeg-heading+360)%360;
+  el.style.transform=`rotate(${diff-90}deg)`;
+  $('compass-status').textContent=Math.abs(((diff+180)%360)-180)<8?'Kıble hizasında':`Sapma: ${Math.round(diff)}°`;
+}
+function onOrient(e){
+  const h=typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:(e.absolute&&typeof e.alpha==='number'?(360-e.alpha)%360:null);
+  if(h===null||Number.isNaN(h))return;
+  heading=h;renderCompass();
+}
+$('compass-btn').onclick=async()=>{
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const res=await DeviceOrientationEvent.requestPermission();
+      if(res!=='granted'){$('compass-status').textContent='İzin verilmedi';return}
+    }
+    window.addEventListener('deviceorientationabsolute',onOrient,true);
+    window.addEventListener('deviceorientation',onOrient,true);
+    $('compass-status').textContent='Telefonu yatay tutun';
+  }catch{$('compass-status').textContent='Sensör açılamadı'}
+};
+function qibla(){
+  const R=Math.PI/180,[a,o]=place.c,d=(39.8262-o)*R;
+  const b=Math.atan2(Math.sin(d),Math.cos(a*R)*Math.tan(21.4225*R)-Math.sin(a*R)*Math.cos(d))/R;
+  qiblaDeg=Math.round((b+360)%360);
+  $('qibla').textContent=`Kuzeyden saat yönünde ${qiblaDeg}°`;
+  renderCompass();
+}
+function options(){
+  const list=Object.keys(cities);if(place.n==='Konumum')list.unshift('Konumum');
+  $('city').innerHTML=list.map(n=>`<option ${n===place.n?'selected':''}>${n}</option>`).join('');
+}
+function setPlace(n,c){place={n,c};save('place',place);options();qibla();refresh()}
+$('city').onchange=e=>{const n=e.target.value;if(cities[n])setPlace(n,cities[n])};
+$('gps').onclick=()=>{
+  const fail=()=>$('status').textContent='Konum alınamadı.';
+  if(!navigator.geolocation)return fail();
+  navigator.geolocation.getCurrentPosition(p=>setPlace('Konumum',[+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3)]),fail);
+};
 
-    $q('dh-ar').textContent = item.ar;
-    $q('dh-tr').textContent = item.tr;
-    $q('dh-mean').textContent = item.mean;
-    $q('dh-ref').textContent = item.ref;
-    $q('dh-count').textContent = count;
-    $q('dh-goal-txt').textContent = goal;
-    $q('dh-rem').textContent = `kalan: ${rem}`;
-    $q('dh-target-btn').textContent = `Hedef: ${goal}`;
+const ITEMS=[
+  {cat:'Tesbih',ar:'سُبْحَانَ اللَّهِ',tr:'Sübhanallah',mean:"Allah'ı tüm noksanlıklardan tenzih ederim",ref:'Hadis: Sahih Müslim',goal:33},
+  {cat:'Salavat',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',tr:'Allahümme Salli',mean:'Allahım, Efendimiz Muhammed’e salât eyle',ref:'Tesbihat & Dualar',goal:100},
+  {cat:'İstiğfar',ar:'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ',tr:'Estağfirullah el-Azîm',mean:'Azîm olan Allah’tan bağışlanma dilerim',ref:'Hadis: Ebû Dâvûd',goal:100},
+  {cat:'Esmâ-ül Hüsnâ',ar:'يَا حَيُّ يَا قَيُّومُ',tr:'Yâ Hayy Yâ Kayyûm',mean:'Ezeli ve ebedi diri olan, her şeyi ayakta tutan',ref:'Esmâ-ül Hüsnâ',goal:99},
+  {cat:'Dualar',ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً',tr:'Rabbenâ Âtinâ',mean:'Rabbimiz, bize dünyada ve ahirette iyilik ver',ref:'Bakara, 2/201',goal:33}
+];
+const GOALS=[33,99,100,500],CIRC=2*Math.PI*80;
+const dh=load('mihrap_dhikr_v1',{idx:0,goalIdx:0,counts:{}});
+function renderDhikr(){
+  const item=ITEMS[dh.idx]||ITEMS[0],goal=GOALS[dh.goalIdx]??item.goal,count=dh.counts[item.cat]||0;
+  const inCycle=count%goal,rem=inCycle===0&&count>0?0:goal-inCycle;
+  $('dh-tabs').innerHTML=ITEMS.map((it,i)=>`<button type="button" class="dh-tab ${i===dh.idx?'active':''}" data-i="${i}">${it.cat}</button>`).join('');
+  $('dh-ar').textContent=item.ar;$('dh-tr').textContent=item.tr;$('dh-mean').textContent=item.mean;$('dh-ref').textContent=item.ref;
+  $('dh-count').textContent=count;$('dh-goal-txt').textContent=goal;$('dh-rem').textContent=`kalan: ${rem}`;
+  $('dh-target-btn').textContent=`Hedef: ${goal}`;
+  const ratio=count===0?0:(inCycle===0?1:inCycle/goal);
+  $('dh-arc').style.strokeDashoffset=CIRC*(1-ratio);
+}
+$('dh-tabs').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;dh.idx=+b.dataset.i;save('mihrap_dhikr_v1',dh);renderDhikr()};
+$('dh-ring-btn').onclick=()=>{const item=ITEMS[dh.idx],goal=GOALS[dh.goalIdx]??item.goal;const next=(dh.counts[item.cat]||0)+1;dh.counts[item.cat]=next;save('mihrap_dhikr_v1',dh);renderDhikr();navigator.vibrate?.(next%goal===0?200:15)};
+$('dh-target-btn').onclick=()=>{dh.goalIdx=(dh.goalIdx+1)%GOALS.length;save('mihrap_dhikr_v1',dh);renderDhikr()};
+$('dh-reset').onclick=()=>{const item=ITEMS[dh.idx];dh.counts[item.cat]=0;save('mihrap_dhikr_v1',dh);renderDhikr()};
+$('dh-prev').onclick=()=>{dh.idx=(dh.idx-1+ITEMS.length)%ITEMS.length;save('mihrap_dhikr_v1',dh);renderDhikr()};
+$('dh-next').onclick=()=>{dh.idx=(dh.idx+1)%ITEMS.length;save('mihrap_dhikr_v1',dh);renderDhikr()};
 
-    const ratio = count === 0 ? 0 : (inCycle === 0 ? 1 : inCycle / goal);
-    $q('dh-arc').style.strokeDashoffset = CIRC * (1 - ratio);
-  };
+const kz=load('kaza',{});
+function kaza(){$('kaza').innerHTML=['Sabah','Öğle','İkindi','Akşam','Yatsı','Vitir'].map(n=>`<div class="row" style="margin-top:8px"><span>${n}</span><span><button type="button" data-n="${n}" data-d="-1">−</button> <b>${kz[n]||0}</b> <button type="button" data-n="${n}" data-d="1">+</button></span></div>`).join('')}
+$('kaza').onclick=e=>{const{n,d}=e.target.dataset;if(!n)return;kz[n]=Math.max(0,(kz[n]||0)+ +d);save('kaza',kz);kaza()};
 
-  $q('dh-tabs').onclick = e => {
-    const btn = e.target.closest('button[data-i]');
-    if (!btn) return;
-    state.idx = +btn.dataset.i;
-    saveState(); render();
-  };
-  $q('dh-ring-btn').onclick = () => {
-    const item = ITEMS[state.idx];
-    const goal = GOALS[state.goalIdx] ?? item.goal;
-    const next = (state.counts[item.cat] || 0) + 1;
-    state.counts[item.cat] = next;
-    saveState(); render();
-    navigator.vibrate?.(next % goal === 0 ? 200 : 15);
-  };
-  $q('dh-target-btn').onclick = () => {
-    state.goalIdx = (state.goalIdx + 1) % GOALS.length;
-    saveState(); render();
-  };
-  $q('dh-reset').onclick = () => {
-    const item = ITEMS[state.idx];
-    state.counts[item.cat] = 0;
-    saveState(); render();
-  };
-  $q('dh-prev').onclick = () => { state.idx = (state.idx - 1 + ITEMS.length) % ITEMS.length; saveState(); render(); };
-  $q('dh-next').onclick = () => { state.idx = (state.idx + 1) % ITEMS.length; saveState(); render(); };
+const ezanAudio=$('ezan-audio');
+$('ezan-play').onclick=async()=>{try{await ezanAudio.play();$('ezan-status').textContent='Çalıyor'}catch{$('ezan-status').textContent='./ezan.mp3 bulunamadı veya izin gerek'}};
+$('ezan-stop').onclick=()=>{ezanAudio.pause();ezanAudio.currentTime=0;$('ezan-status').textContent='Durduruldu'};
 
-  render();
-})();
+const MODULES=[
+  {id:'ibadet',title:'Umre İbadeti',sub:'Adım adım ihram, tavaf, sa’y',html:'<ol style="margin:0;padding-left:18px;display:grid;gap:6px"><li><b>İhram:</b> Mikat öncesi temizlik, niyet ve telbiye.</li><li><b>Tavaf:</b> Hacerü’l-Esved hizasından 7 şavt.</li><li><b>Sa’y:</b> Safa ile Merve arası 7 gidiş-geliş.</li><li><b>Tahlil:</b> Tıraş/kısaltma ile ihramdan çıkış.</li></ol>'},
+  {id:'mikat',title:'Mikat Mahalleri',sub:'İhram sınırları',html:'<p style="margin:0">Hava yoluyla gelenler için uçak anonsundaki sınırda niyet edilir. Bölgeye göre Cuhfe, Zülhuleyfe veya Karnü’l-Menâzil esas alınır.</p>'},
+  {id:'checklist',title:'Hazırlık Listesi',sub:'Evrak, ihram, çanta',interactive:'checklist'},
+  {id:'cost',title:'Maliyet Hesapla',sub:'Tahmini gider (SAR/TRY)',interactive:'cost'},
+  {id:'seyahat',title:'Seyahat Rehberi',sub:'Vize, uçuş & prosedür',html:'<ul style="margin:0;padding-left:18px;display:grid;gap:5px"><li>Pasaport ve vize kayıtlarını dijital + çıktı sakla.</li><li>Otel ve transfer duraklarını önceden not al.</li></ul>'},
+  {id:'rota',title:'Rota Simülasyonu',sub:'Adım adım Beytullah’a',html:'<p style="margin:0">Havalimanı → Otel → İhram/Abdest → Mescid-i Haram kapı seçimi → Tavaf avlusu → Sa’y koridoru.</p>'},
+  {id:'otel',title:'Otel & Restoran',sub:'Konum & beslenme notu',html:'<p style="margin:0">Harem’e yakınlık ve asansör yoğunluğunu gözet; ilk günlerde buzlu içeceklerden kaçın.</p>'},
+  {id:'gezilecek',title:'Gezilecek Yerler',sub:'Mekke & Medine durakları',html:'<p style="margin:0"><b>Mekke:</b> Sevr, Nur Dağı.<br><b>Medine:</b> Mescid-i Nebevî, Ravza, Kuba ve Uhud.</p>'},
+  {id:'acil',title:'Acil Numaralar',sub:'Resmî & konsolosluk',html:'<p style="margin:0">Acil: <b>999 / 911</b> · Sağlık: <b>997</b> · Tur ve konsolosluk irtibatını buraya kaydet.</p>'},
+  {id:'sozluk',title:'Acil Sözlük',sub:'Arapça & İngilizce',html:'<ul style="margin:0;padding-left:18px;display:grid;gap:5px"><li><b>Eyne’l-funduk?</b> — Otel nerede?</li><li><b>Bikem hâzâ?</b> — Bu ne kadar?</li><li><b>Saydeliyye</b> — Eczane</li></ul>'}
+];
+const CHECK_ITEMS=['Pasaport & vize çıktısı','İhram örtüsü / rahat kıyafet','Kokusuz sabun & krem','Şarj kablosu & powerbank','Kişisel ilaçlar & bant'];
+let activeMod=null;
+function renderGuide(){
+  $('ug-grid').innerHTML=MODULES.map(m=>`<button type="button" class="ug-btn ${activeMod===m.id?'active':''}" data-id="${m.id}"><span style="font-size:13px;font-weight:700">${m.title}</span><span style="font-size:11px;font-weight:400;color:var(--muted)">${m.sub}</span></button>`).join('');
+  const m=MODULES.find(x=>x.id===activeMod);
+  if(!m){$('ug-panel').style.display='none';return}
+  $('ug-title').textContent=m.title;
+  const st=load('mihrap_umre_v1',{});
+  if(m.interactive==='checklist'){
+    const done=st.done||{};
+    $('ug-body').innerHTML=CHECK_ITEMS.map((t,i)=>`<label style="display:flex;align-items:center;gap:8px;padding:5px 0"><input type="checkbox" data-chk="${i}" ${done[i]?'checked':''}><span style="${done[i]?'text-decoration:line-through;color:var(--muted)':''}">${t}</span></label>`).join('');
+    $('ug-body').querySelectorAll('[data-chk]').forEach(cb=>cb.onchange=()=>{const cur=load('mihrap_umre_v1',{});cur.done=cur.done||{};cur.done[cb.dataset.chk]=cb.checked;save('mihrap_umre_v1',cur);renderGuide()});
+  }else if(m.interactive==='cost'){
+    const c=st.cost||{days:7,hotel:450,food:120,rate:9.5};
+    $('ug-body').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:12px">Gün<input id="c-days" type="number" min="1" value="${c.days}" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></label><label style="font-size:12px">SAR → TRY<input id="c-rate" type="number" step="0.1" value="${c.rate}" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></label><label style="font-size:12px">Otel/Gün (SAR)<input id="c-hotel" type="number" value="${c.hotel}" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></label><label style="font-size:12px">Yemek/Gün<input id="c-food" type="number" value="${c.food}" style="width:100%;margin-top:4px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"></label></div><div id="c-out" style="margin-top:10px;font-weight:700"></div>`;
+    const calc=()=>{const d=+$('c-days').value||0,h=+$('c-hotel').value||0,f=+$('c-food').value||0,r=+$('c-rate').value||0,sar=d*(h+f);save('mihrap_umre_v1',{...load('mihrap_umre_v1',{}),cost:{days:d,hotel:h,food:f,rate:r}});$('c-out').textContent=`Tahmini: ${sar.toLocaleString('tr-TR')} SAR ≈ ${Math.round(sar*r).toLocaleString('tr-TR')} TL`};
+    $('ug-body').querySelectorAll('input').forEach(inp=>inp.oninput=calc);calc();
+  }else{$('ug-body').innerHTML=m.html}
+  $('ug-panel').style.display='block';
+}
+$('ug-grid').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;activeMod=activeMod===b.dataset.id?null:b.dataset.id;renderGuide()};
+$('ug-close').onclick=()=>{activeMod=null;renderGuide()};
+
+options();qibla();renderDhikr();kaza();renderGuide();refresh();setInterval(tick,1000);
 </script>
+</body>
+</html>
