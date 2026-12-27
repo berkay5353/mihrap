@@ -63,7 +63,7 @@ summary{text-align:center;font-weight:600;padding:10px;border:1px solid var(--li
 </head>
 <body>
 <main>
-<header><h1>Mihrap</h1><select id="city" aria-label="Şehir"></select></header>
+<header><h1>Mihrap</h1><button id="big" aria-label="Büyük yazı" style="margin-left:auto">A+</button><select id="city" aria-label="Şehir"></select></header>
 <section class="hero">
   <div id="next">Vakitler yükleniyor</div>
   <div id="cd">--:--:--</div>
@@ -89,6 +89,7 @@ summary{text-align:center;font-weight:600;padding:10px;border:1px solid var(--li
 <section class="card row"><div><b>Kıble</b><br><small id="qibla"></small></div><button id="gps">Konumumu kullan</button></section>
 <section class="card">
   <div class="row"><b>Zikirmatik</b><button id="zr">Sıfırla</button></div>
+  <div class="actions"><button data-z="Sübhanallah">Sübhanallah</button><button data-z="Elhamdülillah">Elhamdülillah</button><button data-z="Allahu ekber">Allahu ekber</button></div><p id="zn" style="text-align:center">Serbest zikir</p>
   <button id="zk">0</button>
 </section>
 <section class="card">
@@ -224,7 +225,7 @@ let z=load('zikir',0);$('zk').textContent=z;
 $('zk').onclick=()=>{$('zk').textContent=++z;save('zikir',z);navigator.vibrate?.(z%33?15:200)};
 $('zr').onclick=()=>{z=0;$('zk').textContent=0;save('zikir',0)};
 const kz=load('kaza',{});
-function kaza(){$('kaza').innerHTML=['Sabah','Öğle','İkindi','Akşam','Yatsı','Vitir'].map(n=>`<div class="row" style="margin-top:8px"><span>${n}</span><span><button data-n="${n}" data-d="-1" aria-label="${n} azalt">−</button> <b>${kz[n]||0}</b> <button data-n="${n}" data-d="1" aria-label="${n} artır">+</button></span></div>`).join('')}
+function kaza(){$('kaza').innerHTML=['Sabah','Öğle','İkindi','Akşam','Yatsı','Vitir','Oruç'].map(n=>`<div class="row" style="margin-top:8px"><span>${n}</span><span><button data-n="${n}" data-d="-1" aria-label="${n} azalt">−</button> <b>${kz[n]||0}</b> <button data-n="${n}" data-d="1" aria-label="${n} artır">+</button></span></div>`).join('')}
 $('kaza').onclick=e=>{const {n,d}=e.target.dataset;if(!n)return;kz[n]=Math.max(0,(kz[n]||0)+ +d);save('kaza',kz);kaza()};
 options();qibla();kaza();refresh();setInterval(tick,1000);setInterval(()=>{if(!auto.length)refresh()},60000);
 const HADIS=[['Ameller niyetlere göredir.','Buhârî, Bed’ü’l-vahy 1'],['Kolaylaştırın, zorlaştırmayın; müjdeleyin, nefret ettirmeyin.','Buhârî, İlim 11'],['Müslüman, elinden ve dilinden Müslümanların güvende olduğu kimsedir.','Buhârî, Îmân 4'],['Kendisi için istediğini kardeşi için istemeyen, gerçek anlamda iman etmiş olmaz.','Buhârî, Îmân 7'],['Güzel söz sadakadır.','Buhârî, Edeb 34'],['Temizlik imanın yarısıdır.','Müslim, Tahâret 1'],['Din samimiyettir.','Müslim, Îmân 95'],['İnsanlara merhamet etmeyene Allah da merhamet etmez.','Buhârî, Tevhîd 2'],['En hayırlınız, Kur’an’ı öğrenen ve öğretendir.','Buhârî, Fezâilü’l-Kur’ân 21'],['Güçlü kimse güreşte yenen değil, öfkelendiğinde kendine hâkim olandır.','Buhârî, Edeb 76'],['Allah’a en sevimli amel, az da olsa devamlı olanıdır.','Buhârî, Rikâk 18'],['Hayâ imandandır.','Buhârî, Îmân 16'],['Allah’a ve ahiret gününe inanan ya hayır söylesin ya sussun.','Buhârî, Edeb 31'],['Cebrâil komşu hakkını o kadar tavsiye etti ki komşuyu mirasçı kılacak sandım.','Buhârî, Edeb 28'],['Asıl sabır, musibetin ilk anında gösterilendir.','Buhârî, Cenâiz 31'],['Veren el, alan elden üstündür.','Buhârî, Zekât 18'],['Kardeşini güler yüzle karşılamak bile olsa, hiçbir iyiliği küçümseme.','Müslim, Birr 144'],['Bizi aldatan bizden değildir.','Müslim, Îmân 164'],['Birbirinize haset etmeyin, sırt çevirmeyin; kardeş olun.','Buhârî, Edeb 57'],['Zandan sakının; çünkü zan sözlerin en yalanıdır.','Buhârî, Edeb 58'],['Küçüğümüze merhamet etmeyen, büyüğümüze saygı göstermeyen bizden değildir.','Tirmizî, Birr 15'],['Allah güzeldir, güzelliği sever.','Müslim, Îmân 147'],['Dua ibadetin ta kendisidir.','Tirmizî, Deavât 1'],['Kim ilim için yola çıkarsa Allah ona cennetin yolunu kolaylaştırır.','Müslim, Zikir 39'],['İki nimet vardır ki çoğu insan değerini bilmez: sağlık ve boş vakit.','Buhârî, Rikâk 1'],['Zulüm, kıyamet gününde karanlıklardır.','Buhârî, Mezâlim 8'],['Allah suretlerinize ve mallarınıza değil, kalplerinize ve amellerinize bakar.','Müslim, Birr 34'],['Yoldan eziyet veren şeyi kaldırmak sadakadır.','Müslim, Zekât 56'],['Komşusu kötülüğünden emin olmayan kimse cennete giremez.','Müslim, Îmân 73'],['Rızkının bol olmasını isteyen akrabasıyla bağını sürdürsün.','Buhârî, Edeb 12']];
@@ -255,6 +256,11 @@ function gunler(){
   }).join('')||'<p>Yeni yılın takvimi eklenmeli.</p>';
 }
 gunler();setInterval(gunler,60000);
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{$('zn').textContent=`${b.dataset.z} (hedef 33)`;z=0;$('zk').textContent=0;save('zikir',0)});
+let big=load('big',false);
+const size=()=>{document.body.style.zoom=big?1.2:1};
+$('big').onclick=()=>{big=!big;save('big',big);size()};size();
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
 const parts=[...document.querySelector('main').children].filter(e=>e.tagName!=='HEADER');
 const tabs=[...document.querySelectorAll('nav button')];
 const tabOf=e=>e.querySelector('#compass,#qibla')?1:e.querySelector('#zk,#kaza')?2:e.querySelector('h2:not(#kind)')?3:0;
